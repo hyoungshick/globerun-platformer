@@ -2,6 +2,7 @@ import { createEventBus } from './core/events.js';
 import { createSaveStore } from './core/save.js';
 import { createI18n } from './core/i18n.js';
 import { createAudio } from './core/audio.js';
+import { runHersoftIdent } from './ui/hersoft-ident.js';
 import { createDebug } from './core/debug.js';
 import { createInput } from './core/input.js';
 import { createLoop } from './core/loop.js';
@@ -41,6 +42,7 @@ async function boot() {
   const save = createSaveStore();
   const i18n = await createI18n(save.state.lang);
   const audio = createAudio();
+  const identDone = runHersoftIdent({ audio });
   const debug = createDebug();
 
   const canvas = document.getElementById('gameCanvas');
@@ -202,6 +204,7 @@ async function boot() {
 
   const initialStage = debug.stage || 'test-room';
   await world.loadStage(initialStage, ctx);
+  await identDone;
   loop.start();
 
   window.__gameCtx = ctx;
