@@ -38,6 +38,7 @@ html, body {
   user-select: none;
   -webkit-user-select: none;
   font-family: var(--font-ko);
+  word-break: keep-all;
 }
 
 canvas#gameCanvas {
@@ -88,6 +89,7 @@ canvas#gameCanvas {
   color: #fffbeb;
   text-shadow: 0 3px 0 #0f172a, 0 0 12px rgba(2, 6, 23, 0.7);
   white-space: nowrap;
+  word-break: keep-all;
   will-change: transform, opacity;
   pointer-events: none;
 }
@@ -140,6 +142,7 @@ canvas#gameCanvas {
   padding: 5px 13px;
   color: #fffbeb;
   font: 400 14px/1 var(--font-ko);
+  word-break: keep-all;
   text-shadow: 0 2px 0 #020617;
   box-shadow: 0 5px 14px rgba(2, 6, 23, 0.55);
 }
@@ -197,6 +200,14 @@ canvas#gameCanvas {
   padding: 5px 11px;
 }
 
+#fpsMeter {
+  background: rgba(15, 23, 42, 0.86);
+  border-color: rgba(250, 204, 21, 0.72);
+  color: #fef08a;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
 .top-btn {
   min-height: 38px;
   padding: 6px 13px;
@@ -205,6 +216,7 @@ canvas#gameCanvas {
   background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
   color: #fffbeb;
   font: 400 13.5px/1 var(--font-ko);
+  word-break: keep-all;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -292,12 +304,14 @@ canvas#gameCanvas {
 #bossName {
   color: #fecdd3;
   font: 400 14.5px/1.1 var(--font-ko);
+  word-break: keep-all;
   text-shadow: 0 2px 0 #4c0519;
 }
 #bossPhaseTag {
   background: #e11d48;
   color: #fffbeb;
   font: 400 11px/1 var(--font-ko);
+  word-break: keep-all;
   padding: 3px 8px;
   border-radius: 999px;
 }
@@ -318,21 +332,22 @@ canvas#gameCanvas {
   box-shadow: 0 0 12px rgba(244, 63, 94, 0.9);
 }
 
-/* Compact Contextual Action Tip */
+/* Compact Contextual Action Tip (fits 1 full line cleanly at 844x390 between stick & jump button) */
 #hintBar {
   position: fixed;
   bottom: max(10px, env(safe-area-inset-bottom));
-  left: 50%;
+  left: 47.6%;
   transform: translateX(-50%);
   background: rgba(15, 23, 42, 0.78);
   border: 1.5px solid rgba(125, 211, 252, 0.55);
   border-radius: 999px;
-  padding: 5px 15px;
+  padding: 5px 13px;
   color: #e0f2fe;
-  font: 400 12.5px/1.25 var(--font-ko);
+  font: 400 12px/1.25 var(--font-ko);
+  word-break: keep-all;
   text-shadow: 0 1px 2px #020617;
   white-space: nowrap;
-  max-width: min(460px, 46vw);
+  max-width: min(462px, 54.5vw);
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
@@ -400,10 +415,6 @@ canvas#gameCanvas {
 
 /* ============================================================================
    RIGHT THUMB: PURE 4-BUTTON ARCADE ACTION CLUSTER (Every button >= 74px!)
-   - #bAtk  (94px): 3-Hit Fast Slash Combo & Aerial Dive-Slam
-   - #bDash (78px): Instant Rocket Dash-Ram (evolves into 🔥 OVERDRIVE at 100%!)
-   - #bJump (74px): Jump / 2nd Air-Flip Double Jump / Stomp
-   - #bRoll (74px): Invincible Dodge Roll & Bullet-Time Perfect Counter
    ============================================================================ */
 #actionCluster {
   position: fixed;
@@ -508,7 +519,7 @@ canvas#gameCanvas {
   #bDash { width: 84px; height: 84px; right: 112px; bottom: 96px; }
   #bJump { right: 128px; bottom: 0px; }
   #bRoll { right: 10px; bottom: 124px; }
-  #hintBar { font-size: 14px; max-width: 540px; }
+  #hintBar { left: 50%; font-size: 14px; max-width: 580px; }
 }
 
 /* Modals (Pause & Stage Clear Victory) */
@@ -536,6 +547,7 @@ canvas#gameCanvas {
   border-radius: 22px;
   padding: 18px 22px;
   color: #fffbeb;
+  word-break: keep-all;
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7);
 }
 
@@ -543,6 +555,7 @@ canvas#gameCanvas {
   margin: 0 0 12px;
   font: 400 24px/1.2 var(--font-ko);
   color: #fde047;
+  word-break: keep-all;
   text-shadow: 0 2px 0 #431407;
   text-align: center;
 }
@@ -560,6 +573,7 @@ canvas#gameCanvas {
   border: 1.5px solid rgba(148, 163, 184, 0.35);
   border-radius: 14px;
   padding: 8px 11px;
+  word-break: keep-all;
 }
 
 .ctrl-key {
@@ -583,6 +597,7 @@ canvas#gameCanvas {
   background: #0284c7;
   color: #fffbeb;
   font: 400 15px/1 var(--font-ko);
+  word-break: keep-all;
   cursor: pointer;
 }
 .action-pill.primary {
@@ -621,6 +636,7 @@ canvas#gameCanvas {
   padding: 24px;
   z-index: 95;
   font: 400 22px/1.4 var(--font-ko);
+  word-break: keep-all;
 }
 
 @media (orientation: portrait) and (max-width: 560px) {

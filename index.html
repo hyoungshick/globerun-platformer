@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#061428">
   <title>GlobeRun Side Story — 3D Action</title>
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="preload" as="font" type="font/woff2" href="./vendor/fonts/black-han-sans-korean-400-normal.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./vendor/fonts/black-han-sans-latin-400-normal.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./vendor/fonts/russo-one-latin-400-normal.woff2" crossorigin>
@@ -32,12 +33,13 @@
       <div class="hud-pill" id="corePill" style="display:none;">
         <span style="color:#fde047;">★</span><span id="coreVal" class="num">0/3</span>
       </div>
-      <div class="hud-pill" id="cityChip">ARENA · <span class="num">60</span>FPS</div>
+      <div class="hud-pill" id="cityChip">트레이닝 아레나</div>
+      <div class="hud-pill" id="fpsMeter" style="display:none;"><span class="num">--</span> FPS</div>
     </div>
 
     <div class="hud-right">
       <button type="button" class="top-btn stage-switch" id="btnStage">서울 광화문 출격</button>
-      <button type="button" class="top-btn" id="btnSound" aria-label="사운드 전환">SOUND ON</button>
+      <button type="button" class="top-btn" id="btnSound" aria-label="사운드 전환">SOUND</button>
       <button type="button" class="top-btn" id="btnPause" aria-label="일시정지">II</button>
     </div>
   </header>
@@ -47,7 +49,7 @@
     <div style="display:flex; align-items:baseline; justify-content:flex-end; gap:6px;">
       <span id="styleRank" class="num" style="font-size:26px; color:#38bdf8; text-shadow:0 3px 0 #082f49;">A</span>
       <span id="comboNum" class="num">x2</span>
-      <span class="combo-lbl">HIT!</span>
+      <span class="combo-lbl" id="comboLbl">HIT!</span>
     </div>
     <div id="comboBarWrap"><div id="comboBarFill"></div></div>
   </div>
@@ -61,8 +63,8 @@
     <div id="bossWpRow"></div>
   </div>
 
-  <!-- Contextual 1-Line Action Tip (zero rare glyph tofu) -->
-  <div id="hintBar">원형 스틱 360° 질주 · [공격] 3연타 검기 · [돌진] 로켓 충돌 · [점프] 2단 점프 · [회피] 불릿타임</div>
+  <!-- Contextual 1-Line Action Tip -->
+  <div id="hintBar">스틱 질주 · [공격] 3연타 검기 · [돌진] 충돌 · [점프] 2단 점프</div>
 
   <!-- Left Thumb: 360° Circular Analog Joystick -->
   <div id="stickZone" aria-label="360도 이동 스틱">
@@ -75,7 +77,7 @@
     </div>
   </div>
 
-  <!-- Right Thumb: Pure 4-Button Arcade Action Arc with crisp inline SVG vector icons (zero missing glyphs!) -->
+  <!-- Right Thumb: Pure 4-Button Arcade Action Arc with crisp inline SVG vector icons -->
   <div id="actionCluster" aria-label="액션 버튼">
     <button type="button" class="act-btn" id="bJump">
       <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -107,30 +109,30 @@
   <!-- Pause & Controls Overlay -->
   <div class="modal-backdrop" id="pauseModal">
     <div class="modal-card">
-      <h2 class="modal-title" id="pauseTitle">일시정지 · 액션 조작</h2>
+      <h2 class="modal-title" id="pauseTitle" data-i18n="pause.title">일시정지 · 액션 조작</h2>
       <div class="ctrl-grid">
         <div class="ctrl-item">
-          <span class="ctrl-key">원형 스틱 / WASD · 방향키</span>
-          360° 전방위 고속 질주 · 경사로 & 사다리 등반
+          <span class="ctrl-key" data-i18n="pause.ctrl.move.key">원형 스틱 / WASD · 방향키</span>
+          <span data-i18n="pause.ctrl.move.desc">360° 전방위 고속 질주 · 경사로 &amp; 사다리 등반</span>
         </div>
         <div class="ctrl-item">
-          <span class="ctrl-key">[공격] / J · Enter</span>
-          3연타 회전 베기(3타 황금 검기 발사!) · 공중 급강하 강타
+          <span class="ctrl-key" data-i18n="pause.ctrl.atk.key">[공격] / J · Enter</span>
+          <span data-i18n="pause.ctrl.atk.desc">3연타 회전 베기(3타 황금 검기 발사!) · 공중 급강하 강타</span>
         </div>
         <div class="ctrl-item">
-          <span class="ctrl-key">[돌진] / E · Space 2연타</span>
-          로켓 들이받기(상자·보스 약점 격파) · 100% 시 필살 메테오!
+          <span class="ctrl-key" data-i18n="pause.ctrl.dash.key">[돌진] / E · Space 2연타</span>
+          <span data-i18n="pause.ctrl.dash.desc">로켓 들이받기(상자·보스 약점 격파) · 100% 시 필살 메테오!</span>
         </div>
         <div class="ctrl-item">
-          <span class="ctrl-key">[점프](Space) · [회피](Shift)</span>
-          2단 점프 & 적 밟기 · 빨간 경고 직전 회피 시 불릿타임 카운터!
+          <span class="ctrl-key" data-i18n="pause.ctrl.evade.key">[점프](Space) · [회피](Shift)</span>
+          <span data-i18n="pause.ctrl.evade.desc">2단 점프 &amp; 적 밟기 · 빨간 경고 직전 회피 시 불릿타임 카운터!</span>
         </div>
       </div>
       <div class="modal-actions">
-        <button type="button" class="action-pill primary" id="btnResume">계속하기</button>
-        <button type="button" class="action-pill" id="btnRestartStage">스테이지 재시작</button>
-        <button type="button" class="action-pill" id="btnScarfColor">스카프 컬러 변경</button>
-        <button type="button" class="action-pill" id="btnToggleLang">한국어 / EN</button>
+        <button type="button" class="action-pill primary" id="btnResume" data-i18n="pause.resume">계속하기</button>
+        <button type="button" class="action-pill" id="btnRestartStage" data-i18n="pause.restart">스테이지 재시작</button>
+        <button type="button" class="action-pill" id="btnScarfColor" data-i18n="pause.scarf">스카프 컬러 변경</button>
+        <button type="button" class="action-pill" id="btnToggleLang" data-i18n="pause.lang">한국어 / EN</button>
       </div>
     </div>
   </div>
@@ -138,25 +140,23 @@
   <!-- Stage Clear 3-Star Victory Modal -->
   <div class="modal-backdrop" id="victoryModal">
     <div class="modal-card" style="text-align:center;">
-      <h2 class="modal-title" id="vicTitle">서울 광화문 보스 격파!</h2>
+      <h2 class="modal-title" id="vicTitle" data-i18n="victory.title">서울 광화문 보스 격파!</h2>
       <div class="star-row" id="vicStars"></div>
       <p id="vicSummary" style="margin:6px 0 16px; color:#e0f2fe; font-size:15px;"></p>
       <div class="modal-actions">
-        <button type="button" class="action-pill primary" id="btnVicReplay">다시 도전</button>
-        <button type="button" class="action-pill" id="btnVicTraining">트레이닝 아레나</button>
+        <button type="button" class="action-pill primary" id="btnVicReplay" data-i18n="victory.replay">다시 도전</button>
+        <button type="button" class="action-pill" id="btnVicTraining" data-i18n="victory.training">트레이닝 아레나</button>
       </div>
     </div>
   </div>
 
   <div id="rotateNotice">
-    <div>가로 화면으로 돌려서 플레이해 주세요</div>
-    <div style="font-size:15px; color:#bae6fd; margin-top:8px;">Rotate your phone to Landscape for Action Controls</div>
+    <div data-i18n="rotate.primary">가로 화면으로 돌려서 플레이해 주세요</div>
+    <div style="font-size:15px; color:#bae6fd; margin-top:8px;" data-i18n="rotate.secondary">Rotate your phone to Landscape for Action Controls</div>
   </div>
 
   <script src="./vendor/three.min.js"></script>
   <script src="./src/hero.js"></script>
-  <script src="./src/audio.js"></script>
-  <script src="./src/entities.js"></script>
-  <script src="./src/game.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>

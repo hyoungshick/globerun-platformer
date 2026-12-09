@@ -1,15 +1,12 @@
-// Commercial-grade hybrid audio engine for GlobeRun Side Story.
-// Combines bundled Kenney CC0 multi-sample SFX (with pitch variation & round-robin)
-// + layered Web Audio sub-bass/harmonic synthesis + Lyria BGM / procedural arcade groove fallback.
-const Sound = (() => {
+// Hybrid audio engine for GlobeRun Side Story (ES Module).
+// Bundled Kenney CC0 multi-sample SFX + Web Audio transient synthesis + Lyria BGM.
+export function createAudio() {
   let ctx = null;
   let masterGain = null;
   let muted = false;
   let unlocked = false;
   let bgmEl = null;
   let desiredBgm = 'training-ground';
-  let synthBgmTimer = null;
-  let synthStep = 0;
 
   const SFX_BANK = {
     slash: ['./assets/sfx/ui_open.mp3'],
@@ -88,7 +85,6 @@ const Sound = (() => {
     src.start();
   }
 
-  // Layered procedural sweetening & full standalone synth SFX
   function synthLayer(kind, combo) {
     if (muted) return;
     ensureCtx();
@@ -112,7 +108,6 @@ const Sound = (() => {
         playTone('sawtooth', 540, 145, 0.19, 0.16);
         break;
       case 'dashHit':
-        // Heavy sub-bass hitstop punch + crunch
         playTone('sine', 135, 38, 0.22, 0.34);
         playTone('square', 220 * cPitch, 75, 0.14, 0.16);
         playNoiseBurst(0.15, 0.22, 820);
@@ -167,10 +162,8 @@ const Sound = (() => {
   function play(kind, opts) {
     if (muted) return;
     const combo = (opts && opts.combo) || 0;
-    // Always fire subtle Web Audio transient sweetener for zero-latency smartphone punch
     synthLayer(kind, combo);
 
-    if (window.GLOBERUN_SYNTH_ONLY) return;
     const files = SFX_BANK[kind];
     if (!files || !files.length) return;
 
@@ -195,45 +188,9 @@ const Sound = (() => {
     } catch (_) {}
   }
 
-  // Upbeat procedural arcade groove fallback when running in single-file preview
-  function startSynthBgm() {
-    stopSynthBgm();
-    if (muted || !unlocked) return;
-    ensureCtx();
-    if (!ctx) return;
-    const bassNotes = desiredBgm === 'asia_neon'
-      ? [110, 110, 130.8, 146.8, 164.8, 146.8, 130.8, 98]
-      : [130.8, 130.8, 164.8, 196.0, 174.6, 174.6, 146.8, 196.0];
-    const leadNotes = desiredBgm === 'asia_neon'
-      ? [440, 0, 523.2, 587.3, 659.2, 0, 587.3, 523.2]
-      : [523.2, 659.2, 0, 784.0, 698.5, 659.2, 587.3, 0];
-
-    synthBgmTimer = setInterval(() => {
-      if (muted || !ctx || document.hidden) return;
-      const step = synthStep++ % 8;
-      const bn = bassNotes[step];
-      if (bn) playTone('triangle', bn, bn * 0.98, 0.16, 0.055);
-      const ln = leadNotes[step];
-      if (ln && step % 2 === 0) playTone('sine', ln, ln, 0.14, 0.035);
-      if (step % 2 === 1) playNoiseBurst(0.035, 0.025, 4200);
-    }, 210);
-  }
-
-  function stopSynthBgm() {
-    if (synthBgmTimer) {
-      clearInterval(synthBgmTimer);
-      synthBgmTimer = null;
-    }
-  }
-
   function startBgm(trackName) {
     desiredBgm = trackName || 'training-ground';
     if (muted || !unlocked) return;
-    if (window.GLOBERUN_SYNTH_ONLY) {
-      startSynthBgm();
-      return;
-    }
-    stopSynthBgm();
     try {
       const src = `./assets/music/${desiredBgm}.mp3`;
       if (!bgmEl) {
@@ -245,10 +202,8 @@ const Sound = (() => {
         bgmEl.src = src;
       }
       const p = bgmEl.play();
-      if (p && p.catch) p.catch(() => startSynthBgm());
-    } catch (_) {
-      startSynthBgm();
-    }
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
   }
 
   function unlock() {
@@ -265,7 +220,6 @@ const Sound = (() => {
     muted = !!m;
     if (muted) {
       if (bgmEl) bgmEl.pause();
-      stopSynthBgm();
     } else if (unlocked && desiredBgm) {
       startBgm(desiredBgm);
     }
@@ -284,4 +238,4 @@ const Sound = (() => {
     toggleMute,
     isMuted: () => muted
   };
-})();
+}
