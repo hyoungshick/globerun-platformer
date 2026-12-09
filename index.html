@@ -2,78 +2,161 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#061428">
-  <title>GlobeRun Side Story (prototype)</title>
+  <title>GlobeRun Side Story — 3D Action</title>
+  <link rel="preload" as="font" type="font/woff2" href="./vendor/fonts/black-han-sans-korean-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="./vendor/fonts/black-han-sans-latin-400-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="./vendor/fonts/russo-one-latin-400-normal.woff2" crossorigin>
   <link rel="stylesheet" href="./vendor/fonts.css">
-  <script src="./vendor/three.min.js"></script>
-  <script src="./src/hero.js"></script>
-  <style>
-    html, body { margin: 0; height: 100%; background: #061428; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
-    canvas { display: block; }
-    #hud { position: fixed; left: 0; right: 0; top: max(10px, env(safe-area-inset-top)); text-align: center; color: #fde047;
-      font: 400 22px 'Black Han Sans', sans-serif; text-shadow: 0 2px 0 #431407; pointer-events: none; }
-    .pad { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; gap: 14px; }
-    .pad.left { left: max(18px, env(safe-area-inset-left)); } .pad.right { right: max(18px, env(safe-area-inset-right)); }
-    .btn { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #fff7d6; background: rgba(15,23,42,.55); color: #fff;
-      font: 400 34px 'Black Han Sans', sans-serif; display: flex; align-items: center; justify-content: center; }
-    .btn.jump { width: 92px; height: 92px; background: radial-gradient(circle at 40% 35%, #fb7185, #be123c); }
-    .btn.on { transform: scale(.92); background: rgba(56,189,248,.7); }
-  </style>
+  <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
-  <div id="hud">GLOBE RUN · SIDE STORY 프로토타입</div>
-  <div class="pad left"><div class="btn" id="bL">◀</div><div class="btn" id="bR">▶</div></div>
-  <div class="pad right"><div class="btn jump" id="bJ">⤒</div></div>
-  <script>
-    // Prototype only: proves the reused hero model runs in a side view with touch controls.
-    // The real game is built by following docs/GAME_DESIGN.md and docs/GEMINI_BRIEF.md.
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio)); document.body.appendChild(renderer.domElement);
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7dd3fc); scene.fog = new THREE.Fog(0x7dd3fc, 40, 90);
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x446688, 1.0));
-    const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(5, 10, 8); scene.add(sun);
+  <canvas id="gameCanvas"></canvas>
+  <div id="screenFx"></div>
+  <div id="fxLayer"></div>
 
-    // Ground strips and a few platforms
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x334155 }), platMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b });
-    const solids = [];
-    function box(x, y, w, h, mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 4), mat); m.position.set(x + w / 2, y - h / 2, 0); scene.add(m); solids.push({ x0: x, x1: x + w, top: y }); }
-    for (let i = 0; i < 12; i++) box(i * 14 - 10, 0, 11, 2, groundMat);
-    [[8, 2.6, 4], [16, 4.2, 4], [30, 3, 5], [44, 5, 4], [60, 3.5, 6]].forEach(([x, y, w]) => box(x, y, w, 0.6, platMat));
-    for (let i = 0; i < 30; i++) { const h = 6 + Math.random() * 14; const b = new THREE.Mesh(new THREE.BoxGeometry(4, h, 4), new THREE.MeshStandardMaterial({ color: [0x93c5fd, 0xa5b4fc, 0xc4b5fd][i % 3] })); b.position.set(i * 6 - 10, h / 2 - 2, -14); scene.add(b); }
+  <!-- Clean Arcade Action Top Bar -->
+  <header id="topbar">
+    <div class="hud-left">
+      <div class="hud-pill">
+        <span id="heartsRow" aria-label="체력"></span>
+      </div>
+      <div class="hud-pill">
+        <div class="overdrive-bar-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#f97316" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          <div class="od-track"><div id="odFill"></div></div>
+          <span id="odText" class="num">40%</span>
+        </div>
+      </div>
+      <div class="hud-pill" id="corePill" style="display:none;">
+        <span style="color:#fde047;">★</span><span id="coreVal" class="num">0/3</span>
+      </div>
+      <div class="hud-pill" id="cityChip">ARENA · <span class="num">60</span>FPS</div>
+    </div>
 
-    const hero = Hero.build(); hero.scale.setScalar(1.3); scene.add(hero);
-    const P = { x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: true };
-    const key = { l: false, r: false };
-    const jump = () => { if (P.grounded) { P.vy = 13; P.grounded = false; } };
-    addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') key.l = true; if (e.key === 'ArrowRight') key.r = true; if (e.key === ' ' || e.key === 'ArrowUp') jump(); });
-    addEventListener('keyup', (e) => { if (e.key === 'ArrowLeft') key.l = false; if (e.key === 'ArrowRight') key.r = false; });
-    const bind = (id, down, up) => { const el = document.getElementById(id);
-      el.addEventListener('pointerdown', (e) => { e.preventDefault(); el.classList.add('on'); down(); });
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => el.addEventListener(t, () => { el.classList.remove('on'); up && up(); })); };
-    bind('bL', () => key.l = true, () => key.l = false); bind('bR', () => key.r = true, () => key.r = false); bind('bJ', jump);
+    <div class="hud-right">
+      <button type="button" class="top-btn stage-switch" id="btnStage">서울 광화문 출격</button>
+      <button type="button" class="top-btn" id="btnSound" aria-label="사운드 전환">SOUND ON</button>
+      <button type="button" class="top-btn" id="btnPause" aria-label="일시정지">II</button>
+    </div>
+  </header>
 
-    function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
-    addEventListener('resize', resize); resize();
-    let last = performance.now(), t = 0;
-    function tick(now) {
-      const dt = Math.min(0.033, (now - last) / 1000); last = now; t += dt;
-      const want = (key.r ? 1 : 0) - (key.l ? 1 : 0);
-      P.vx += (want * 9 - P.vx) * Math.min(1, dt * 10); if (want) P.face = want;
-      P.vy -= 32 * dt; P.x += P.vx * dt; P.y += P.vy * dt;
-      P.grounded = false;
-      solids.forEach((s) => { if (P.x > s.x0 && P.x < s.x1 && P.vy <= 0 && P.y <= s.top && P.y > s.top - 0.8) { P.y = s.top; P.vy = 0; P.grounded = true; } });
-      if (P.y < -12) { P.x = 0; P.y = 4; P.vy = 0; }
-      hero.position.set(P.x, P.y, 0);
-      hero.rotation.y += ((P.face > 0 ? Math.PI / 2 : -Math.PI / 2) - hero.rotation.y) * Math.min(1, dt * 14);
-      const run = Math.abs(P.vx) > 0.5 && P.grounded, ud = hero.userData, s = Math.sin(t * 16);
-      if (ud.footL) { ud.footL.position.z = 0.14 + (run ? s * 0.18 : 0); ud.footR.position.z = 0.14 - (run ? s * 0.18 : 0); }
-      if (ud.armL) { ud.armL.rotation.x = -0.55 + (run ? s * 0.6 : 0); ud.armR.rotation.x = -0.55 - (run ? s * 0.6 : 0); }
-      camera.position.set(P.x + 3, P.y * 0.5 + 4, 17); camera.lookAt(P.x + 3, P.y * 0.5 + 1.5, 0);
-      renderer.render(scene, camera); requestAnimationFrame(tick);
-    }
-    requestAnimationFrame(tick);
-  </script>
+  <!-- Arcade Style Rank & Combo Streak Counter -->
+  <div id="comboBox">
+    <div style="display:flex; align-items:baseline; justify-content:flex-end; gap:6px;">
+      <span id="styleRank" class="num" style="font-size:26px; color:#38bdf8; text-shadow:0 3px 0 #082f49;">A</span>
+      <span id="comboNum" class="num">x2</span>
+      <span class="combo-lbl">HIT!</span>
+    </div>
+    <div id="comboBarWrap"><div id="comboBarFill"></div></div>
+  </div>
+
+  <!-- Colossal Boss Weak-Point HUD -->
+  <div id="bossHud">
+    <div class="boss-top">
+      <span id="bossName">광화문 호랑이 전각 전차</span>
+      <span id="bossPhaseTag">1페이즈</span>
+    </div>
+    <div id="bossWpRow"></div>
+  </div>
+
+  <!-- Contextual 1-Line Action Tip (zero rare glyph tofu) -->
+  <div id="hintBar">원형 스틱 360° 질주 · [공격] 3연타 검기 · [돌진] 로켓 충돌 · [점프] 2단 점프 · [회피] 불릿타임</div>
+
+  <!-- Left Thumb: 360° Circular Analog Joystick -->
+  <div id="stickZone" aria-label="360도 이동 스틱">
+    <div id="stickBase">
+      <span class="stick-tick n"></span>
+      <span class="stick-tick s"></span>
+      <span class="stick-tick w"></span>
+      <span class="stick-tick e"></span>
+      <div id="stickKnob"></div>
+    </div>
+  </div>
+
+  <!-- Right Thumb: Pure 4-Button Arcade Action Arc with crisp inline SVG vector icons (zero missing glyphs!) -->
+  <div id="actionCluster" aria-label="액션 버튼">
+    <button type="button" class="act-btn" id="bJump">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 13l5-5 5 5"/><path d="M7 19l5-5 5 5"/><path d="M6 5h12"/>
+      </svg>
+      <span class="lbl" id="lblJump">점프</span>
+    </button>
+    <button type="button" class="act-btn" id="bDash">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="#fffbeb" aria-hidden="true">
+        <path d="M13.5 2L4 13.5h7.2L9.8 22 20 10.2h-7.3L13.5 2z"/>
+      </svg>
+      <span class="lbl" id="lblDash">돌진</span>
+    </button>
+    <button type="button" class="act-btn" id="bRoll">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>
+      </svg>
+      <span class="lbl" id="lblRoll">회피</span>
+    </button>
+    <button type="button" class="act-btn" id="bAtk">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>
+        <path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/>
+      </svg>
+      <span class="lbl" id="lblAtk">공격</span>
+    </button>
+  </div>
+
+  <!-- Pause & Controls Overlay -->
+  <div class="modal-backdrop" id="pauseModal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="pauseTitle">일시정지 · 액션 조작</h2>
+      <div class="ctrl-grid">
+        <div class="ctrl-item">
+          <span class="ctrl-key">원형 스틱 / WASD · 방향키</span>
+          360° 전방위 고속 질주 · 경사로 & 사다리 등반
+        </div>
+        <div class="ctrl-item">
+          <span class="ctrl-key">[공격] / J · Enter</span>
+          3연타 회전 베기(3타 황금 검기 발사!) · 공중 급강하 강타
+        </div>
+        <div class="ctrl-item">
+          <span class="ctrl-key">[돌진] / E · Space 2연타</span>
+          로켓 들이받기(상자·보스 약점 격파) · 100% 시 필살 메테오!
+        </div>
+        <div class="ctrl-item">
+          <span class="ctrl-key">[점프](Space) · [회피](Shift)</span>
+          2단 점프 & 적 밟기 · 빨간 경고 직전 회피 시 불릿타임 카운터!
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="action-pill primary" id="btnResume">계속하기</button>
+        <button type="button" class="action-pill" id="btnRestartStage">스테이지 재시작</button>
+        <button type="button" class="action-pill" id="btnScarfColor">스카프 컬러 변경</button>
+        <button type="button" class="action-pill" id="btnToggleLang">한국어 / EN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage Clear 3-Star Victory Modal -->
+  <div class="modal-backdrop" id="victoryModal">
+    <div class="modal-card" style="text-align:center;">
+      <h2 class="modal-title" id="vicTitle">서울 광화문 보스 격파!</h2>
+      <div class="star-row" id="vicStars"></div>
+      <p id="vicSummary" style="margin:6px 0 16px; color:#e0f2fe; font-size:15px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="action-pill primary" id="btnVicReplay">다시 도전</button>
+        <button type="button" class="action-pill" id="btnVicTraining">트레이닝 아레나</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotateNotice">
+    <div>가로 화면으로 돌려서 플레이해 주세요</div>
+    <div style="font-size:15px; color:#bae6fd; margin-top:8px;">Rotate your phone to Landscape for Action Controls</div>
+  </div>
+
+  <script src="./vendor/three.min.js"></script>
+  <script src="./src/hero.js"></script>
+  <script src="./src/audio.js"></script>
+  <script src="./src/entities.js"></script>
+  <script src="./src/game.js"></script>
 </body>
 </html>
