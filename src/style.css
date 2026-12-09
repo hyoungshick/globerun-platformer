@@ -52,13 +52,12 @@ canvas#gameCanvas {
   letter-spacing: 0.02em;
 }
 
-/* Dynamic Arcade Vignette & Impact Flash Overlay */
 #screenFx {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 12;
-  background: radial-gradient(circle at 50% 52%, rgba(0,0,0,0) 60%, rgba(2,6,23,0.38) 100%);
+  background: radial-gradient(circle at 50% 48%, rgba(0,0,0,0) 62%, rgba(2,6,23,0.38) 100%);
   transition: box-shadow 0.14s ease;
 }
 #screenFx.hurt {
@@ -68,10 +67,9 @@ canvas#gameCanvas {
   box-shadow: inset 0 0 80px rgba(56, 189, 248, 0.85);
 }
 #screenFx.overdrive {
-  box-shadow: inset 0 0 90px rgba(250, 204, 21, 0.75);
+  box-shadow: inset 0 0 90px rgba(250, 204, 21, 0.78);
 }
 
-/* Floating Arcade Action Callouts (CRASH!, STOMP!, PERFECT!, WEAK POINT!) */
 #fxLayer {
   position: fixed;
   inset: 0;
@@ -85,7 +83,7 @@ canvas#gameCanvas {
   left: 0;
   top: 0;
   transform: translate(-50%, -50%);
-  font: 400 18px/1.1 var(--font-ko);
+  font: 400 17px/1.1 var(--font-ko);
   color: #fffbeb;
   text-shadow: 0 3px 0 #0f172a, 0 0 12px rgba(2, 6, 23, 0.7);
   white-space: nowrap;
@@ -94,33 +92,33 @@ canvas#gameCanvas {
   pointer-events: none;
 }
 .float-pop.smash {
-  font-size: 22px;
+  font-size: 21px;
   color: #fde047;
   text-shadow: 0 3px 0 #7c2d12, 0 0 14px rgba(249, 115, 22, 0.85);
 }
 .float-pop.crit {
-  font-size: 26px;
+  font-size: 24px;
   color: #fb7185;
   text-shadow: 0 3px 0 #4c0519, 0 0 18px rgba(251, 113, 133, 0.95);
 }
 .float-pop.dodge {
   color: #38bdf8;
-  font-size: 21px;
+  font-size: 19px;
   text-shadow: 0 3px 0 #082f49, 0 0 16px rgba(56, 189, 248, 0.95);
 }
 
 /* ============================================================================
-   CLEAN ARCADE ACTION TOP HUD (Hearts + Overdrive Fever Gauge + Stage/Pause)
+   BELT-SCROLL ARCADE TOP HUD (HP Bar + Lives + Nitro Gauge + Score + Stage)
    ============================================================================ */
 #topbar {
   position: fixed;
-  top: max(8px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  right: max(12px, env(safe-area-inset-right));
+  top: max(7px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   pointer-events: none;
   z-index: 30;
 }
@@ -128,94 +126,125 @@ canvas#gameCanvas {
 .hud-left, .hud-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   pointer-events: auto;
 }
 
 .hud-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: linear-gradient(180deg, rgba(15, 23, 42, 0.86), rgba(2, 6, 23, 0.9));
   border: 2px solid rgba(255, 247, 214, 0.62);
   border-radius: 999px;
-  padding: 5px 13px;
+  padding: 4px 8px;
   color: #fffbeb;
-  font: 400 14px/1 var(--font-ko);
+  font: 400 12.5px/1 var(--font-ko);
+  white-space: nowrap;
   word-break: keep-all;
   text-shadow: 0 2px 0 #020617;
   box-shadow: 0 5px 14px rgba(2, 6, 23, 0.55);
 }
 
-#heartsRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 19px;
+.lives-badge {
+  color: #fb7185;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.lives-badge .num {
+  color: #fffbeb;
 }
 
-.heart-ico {
-  display: inline-block;
-  transition: transform 0.14s ease;
+.hp-track {
+  width: 64px;
+  height: 10px;
+  background: rgba(15, 23, 42, 0.95);
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  overflow: hidden;
 }
-.heart-ico.full { color: #fb7185; filter: drop-shadow(0 2px 4px rgba(225, 29, 72, 0.65)); }
-.heart-ico.half { color: #f97316; }
-.heart-ico.empty { color: rgba(148, 163, 184, 0.32); }
+#hpFill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #facc15);
+  transition: width 0.12s ease-out;
+}
+#hpFill.low {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+#hpText {
+  font-size: 12.5px;
+  color: #fef08a;
+  min-width: 26px;
+  text-align: right;
+}
 
-/* Sleek Arcade Overdrive Gauge Bar */
 .overdrive-bar-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
 }
 .od-track {
-  width: 88px;
-  height: 11px;
+  width: 46px;
+  height: 10px;
   background: rgba(15, 23, 42, 0.95);
   border-radius: 999px;
   border: 1.5px solid rgba(255, 255, 255, 0.42);
   overflow: hidden;
 }
 #odFill {
-  width: 35%;
+  width: 50%;
   height: 100%;
-  background: linear-gradient(90deg, #38bdf8, #facc15, #f97316);
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
   transition: width 0.1s ease-out;
 }
 #odFill.max {
   background: linear-gradient(90deg, #fef08a, #f97316, #fb7185);
-  box-shadow: 0 0 12px #fde047;
+  box-shadow: 0 0 10px #fde047;
 }
 #odText {
-  font-size: 13px;
+  font-size: 12px;
   color: #fde047;
-  min-width: 36px;
+  min-width: 32px;
+}
+
+.score-pill {
+  border-color: rgba(250, 204, 21, 0.7);
+}
+.score-lbl {
+  font-size: 11px;
+  color: #fde047;
+}
+#scoreVal {
+  font-size: 13px;
+  color: #fffbeb;
 }
 
 #cityChip {
-  background: rgba(15, 23, 42, 0.8);
+  background: rgba(15, 23, 42, 0.82);
   border-color: rgba(56, 189, 248, 0.65);
   color: #bae6fd;
-  font-size: 12.5px;
-  padding: 5px 11px;
+  font-size: 12px;
+  padding: 5px 10px;
 }
 
 #fpsMeter {
   background: rgba(15, 23, 42, 0.86);
   border-color: rgba(250, 204, 21, 0.72);
   color: #fef08a;
-  font-size: 12px;
-  padding: 5px 10px;
+  font-size: 11.5px;
+  padding: 5px 9px;
 }
 
 .top-btn {
-  min-height: 38px;
-  padding: 6px 13px;
+  min-height: 36px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 2px solid rgba(255, 247, 214, 0.82);
   background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
   color: #fffbeb;
-  font: 400 13.5px/1 var(--font-ko);
+  font: 400 12px/1 var(--font-ko);
+  white-space: nowrap;
   word-break: keep-all;
   cursor: pointer;
   display: inline-flex;
@@ -231,11 +260,39 @@ canvas#gameCanvas {
   transform: scale(0.92);
 }
 
+/* Belt-Scroll Flashing GO -> Arrow */
+#goBanner {
+  position: fixed;
+  right: max(22px, calc(env(safe-area-inset-right) + 18px));
+  top: 32%;
+  transform: translateY(-50%) scale(0.85);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.92), rgba(225, 29, 72, 0.94));
+  border: 3px solid #fde047;
+  border-radius: 16px;
+  padding: 8px 18px;
+  color: #fef08a;
+  font: 400 26px/1 var(--font-ko);
+  text-shadow: 0 3px 0 #7c2d12;
+  box-shadow: 0 0 26px rgba(250, 204, 21, 0.85);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 27;
+  transition: opacity 0.16s ease;
+}
+#goBanner.show {
+  opacity: 1;
+  animation: goBlink 0.45s infinite alternate ease-in-out;
+}
+@keyframes goBlink {
+  from { transform: translateY(-50%) translateX(0px) scale(0.96); }
+  to { transform: translateY(-50%) translateX(8px) scale(1.06); }
+}
+
 /* Arcade Combo Streak Counter */
 #comboBox {
   position: fixed;
   right: max(18px, env(safe-area-inset-right));
-  top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 44px);
   text-align: right;
   pointer-events: none;
   z-index: 24;
@@ -248,18 +305,18 @@ canvas#gameCanvas {
   transform: scale(1);
 }
 #comboNum {
-  font: 400 34px/1 var(--font-num);
+  font: 400 32px/1 var(--font-num);
   color: #fde047;
   text-shadow: 0 3px 0 #9a3412, 0 0 16px rgba(250, 204, 21, 0.8);
 }
 .combo-lbl {
-  font: 400 14px/1 var(--font-ko);
+  font: 400 13px/1 var(--font-ko);
   color: #fed7aa;
   text-shadow: 0 2px 0 #431407;
   margin-left: 4px;
 }
 #comboBarWrap {
-  width: 104px;
+  width: 100px;
   height: 6px;
   background: rgba(15, 23, 42, 0.85);
   border-radius: 999px;
@@ -277,10 +334,10 @@ canvas#gameCanvas {
 /* Boss Weak-Point Armor Bar */
 #bossHud {
   position: fixed;
-  top: calc(max(8px, env(safe-area-inset-top)) + 46px);
+  top: calc(max(8px, env(safe-area-inset-top)) + 44px);
   left: 50%;
   transform: translateX(-50%) translateY(-16px);
-  width: min(420px, 66vw);
+  width: min(410px, 64vw);
   background: rgba(15, 23, 42, 0.88);
   border: 2.5px solid #fb7185;
   border-radius: 16px;
@@ -303,7 +360,7 @@ canvas#gameCanvas {
 }
 #bossName {
   color: #fecdd3;
-  font: 400 14.5px/1.1 var(--font-ko);
+  font: 400 14px/1.1 var(--font-ko);
   word-break: keep-all;
   text-shadow: 0 2px 0 #4c0519;
 }
@@ -322,7 +379,7 @@ canvas#gameCanvas {
 }
 .wp-pip {
   flex: 1;
-  height: 11px;
+  height: 10px;
   border-radius: 999px;
   background: rgba(51, 65, 85, 0.82);
   border: 1.5px solid rgba(255, 255, 255, 0.38);
@@ -332,7 +389,7 @@ canvas#gameCanvas {
   box-shadow: 0 0 12px rgba(244, 63, 94, 0.9);
 }
 
-/* Compact Contextual Action Tip (fits 1 full line cleanly at 844x390 between stick & jump button) */
+/* Single-line Hint Bar centered cleanly between stick & jump button at 844x390 */
 #hintBar {
   position: fixed;
   bottom: max(10px, env(safe-area-inset-bottom));
@@ -355,7 +412,7 @@ canvas#gameCanvas {
 }
 
 /* ============================================================================
-   LEFT THUMB: 360° CIRCULAR ANALOG ACTION JOYSTICK
+   LEFT THUMB: 8-DIRECTION CIRCULAR ANALOG JOYSTICK
    ============================================================================ */
 #stickZone {
   position: fixed;
@@ -371,19 +428,19 @@ canvas#gameCanvas {
   position: fixed;
   left: max(22px, calc(env(safe-area-inset-left) + 16px));
   bottom: max(18px, calc(env(safe-area-inset-bottom) + 14px));
-  width: 138px;
-  height: 138px;
+  width: 136px;
+  height: 136px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(15, 23, 42, 0.28) 0%, rgba(15, 23, 42, 0.72) 75%, rgba(56, 189, 248, 0.3) 100%);
-  border: 3px solid rgba(224, 242, 254, 0.74);
-  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.55), inset 0 0 20px rgba(56, 189, 248, 0.24);
+  background: radial-gradient(circle, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0.64) 75%, rgba(56, 189, 248, 0.26) 100%);
+  border: 3px solid rgba(224, 242, 254, 0.68);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.5), inset 0 0 18px rgba(56, 189, 248, 0.2);
   pointer-events: none;
   transition: border-color 0.1s ease, box-shadow 0.1s ease;
 }
 
 #stickBase.active {
   border-color: #38bdf8;
-  box-shadow: 0 0 26px rgba(56, 189, 248, 0.65), inset 0 0 24px rgba(56, 189, 248, 0.4);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.6), inset 0 0 22px rgba(56, 189, 248, 0.35);
 }
 
 .stick-tick {
@@ -391,7 +448,7 @@ canvas#gameCanvas {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(186, 230, 253, 0.5);
+  background: rgba(186, 230, 253, 0.45);
 }
 .stick-tick.n { top: 7px; left: 50%; transform: translateX(-50%); }
 .stick-tick.s { bottom: 7px; left: 50%; transform: translateX(-50%); }
@@ -402,19 +459,19 @@ canvas#gameCanvas {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 60px;
-  height: 60px;
-  margin-left: -30px;
-  margin-top: -30px;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  margin-top: -29px;
   border-radius: 50%;
-  background: radial-gradient(circle at 36% 32%, #e0f2fe, #38bdf8 55%, #0284c7);
-  border: 3px solid #fffbeb;
-  box-shadow: 0 5px 14px rgba(2, 6, 23, 0.65), inset 0 2px 5px rgba(255, 255, 255, 0.7);
+  background: radial-gradient(circle at 36% 32%, rgba(224, 242, 254, 0.92), rgba(56, 189, 248, 0.85) 55%, rgba(2, 132, 199, 0.88));
+  border: 3px solid rgba(255, 251, 235, 0.9);
+  box-shadow: 0 5px 14px rgba(2, 6, 23, 0.58);
   transform: translate3d(0px, 0px, 0px);
 }
 
 /* ============================================================================
-   RIGHT THUMB: PURE 4-BUTTON ARCADE ACTION CLUSTER (Every button >= 74px!)
+   RIGHT THUMB: SEMI-TRANSPARENT 4-BUTTON BELT-SCROLL ACTION CLUSTER (>= 74px)
    ============================================================================ */
 #actionCluster {
   position: fixed;
@@ -432,9 +489,10 @@ canvas#gameCanvas {
   width: 74px;
   height: 74px;
   border-radius: 50%;
-  border: 3.5px solid #fff7d6;
+  border: 3px solid rgba(255, 247, 214, 0.85);
   color: #fffbeb;
-  font: 400 25px/1 var(--font-ko);
+  opacity: 0.88;
+  font: 400 24px/1 var(--font-ko);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -442,8 +500,8 @@ canvas#gameCanvas {
   cursor: pointer;
   pointer-events: auto;
   touch-action: none;
-  box-shadow: 0 7px 16px rgba(2, 6, 23, 0.58), inset 0 2px 5px rgba(255, 255, 255, 0.32);
-  transition: transform 0.05s ease, filter 0.08s ease, border-color 0.1s ease;
+  box-shadow: 0 6px 15px rgba(2, 6, 23, 0.5), inset 0 2px 5px rgba(255, 255, 255, 0.28);
+  transition: transform 0.05s ease, filter 0.08s ease, border-color 0.1s ease, opacity 0.1s ease;
 }
 
 .act-btn .lbl {
@@ -454,75 +512,72 @@ canvas#gameCanvas {
 
 .act-btn.on {
   transform: scale(0.89);
+  opacity: 1;
   filter: brightness(1.18);
   border-color: #fde047;
 }
 
-/* Main 3-Hit Combo Slash Button (94x94) */
+/* Main 4-Hit Knuckle Combo / Pickup Button (92x92) */
 #bAtk {
   right: 4px;
   bottom: 4px;
-  width: 94px;
-  height: 94px;
-  border-width: 4px;
-  font-size: 32px;
-  background: radial-gradient(circle at 36% 30%, #fda4af, #f43f5e 52%, #9f1239);
-  box-shadow: 0 8px 22px rgba(225, 29, 72, 0.6), inset 0 3px 6px rgba(255, 255, 255, 0.44);
+  width: 92px;
+  height: 92px;
+  border-width: 3.5px;
+  background: radial-gradient(circle at 36% 30%, rgba(253, 164, 175, 0.92), rgba(244, 63, 94, 0.88) 52%, rgba(159, 18, 57, 0.9));
 }
 #bAtk .lbl { color: #fef08a; font-size: 12px; }
 
-/* Dedicated Instant Rocket Dash-Ram / Overdrive Button (78x78) */
+/* Nitro Dash Ram / Weapon Throw Button (76x76) */
 #bDash {
   right: 102px;
-  bottom: 88px;
-  width: 78px;
-  height: 78px;
-  background: radial-gradient(circle at 36% 30%, #fdba74, #f97316 55%, #9a3412);
-  border-color: #fef08a;
-  box-shadow: 0 7px 18px rgba(234, 88, 12, 0.58), inset 0 2px 5px rgba(255, 255, 255, 0.4);
-}
-#bDash .lbl { color: #fffbeb; }
-#bDash.overdrive-ready {
-  background: radial-gradient(circle at 36% 30%, #fef08a, #f59e0b 50%, #dc2626);
-  border-color: #ffffff;
-  box-shadow: 0 0 28px rgba(250, 204, 21, 0.98), 0 8px 20px rgba(220, 38, 38, 0.75);
-  animation: odPulse 0.85s infinite alternate ease-in-out;
+  bottom: 86px;
+  width: 76px;
+  height: 76px;
+  background: radial-gradient(circle at 36% 30%, rgba(253, 186, 116, 0.9), rgba(249, 115, 22, 0.86) 55%, rgba(154, 52, 18, 0.88));
+  border-color: rgba(254, 240, 138, 0.9);
 }
 
-@keyframes odPulse {
-  from { transform: scale(1.0); }
-  to { transform: scale(1.08); }
-}
-
-/* Jump & Double Jump (74x74) */
+/* Jump / Jump Kick Button (74x74) */
 #bJump {
   right: 118px;
   bottom: 0px;
-  background: radial-gradient(circle at 36% 30%, #7dd3fc, #0284c7 62%, #0c4a6e);
+  background: radial-gradient(circle at 36% 30%, rgba(125, 211, 252, 0.9), rgba(2, 132, 199, 0.86) 62%, rgba(12, 74, 110, 0.88));
 }
 #bJump .lbl { color: #e0f2fe; }
 
-/* Invincible Dodge Roll & Bullet-Time Counter (74x74) */
-#bRoll {
+/* Nitro Burst Special / Grab-Break Button (74x74) */
+#bSpecial {
   right: 8px;
-  bottom: 114px;
-  background: radial-gradient(circle at 36% 30%, #6ee7b7, #059669 62%, #064e3b);
+  bottom: 112px;
+  background: radial-gradient(circle at 36% 30%, rgba(196, 181, 253, 0.85), rgba(109, 40, 217, 0.82) 62%, rgba(46, 16, 101, 0.86));
 }
-#bRoll .lbl { color: #d1fae5; }
+#bSpecial .lbl { color: #ede9fe; }
+#bSpecial.special-ready {
+  background: radial-gradient(circle at 36% 30%, rgba(254, 240, 138, 0.96), rgba(245, 158, 11, 0.92) 52%, rgba(220, 38, 38, 0.94));
+  border-color: #ffffff;
+  box-shadow: 0 0 24px rgba(250, 204, 21, 0.95);
+  animation: spPulse 0.85s infinite alternate ease-in-out;
+}
+
+@keyframes spPulse {
+  from { transform: scale(1.0); }
+  to { transform: scale(1.07); }
+}
 
 @media (min-width: 1024px) and (min-height: 560px) {
-  #stickBase { width: 150px; height: 150px; left: 32px; bottom: 26px; }
-  #stickKnob { width: 64px; height: 64px; margin-left: -32px; margin-top: -32px; }
+  #stickBase { width: 148px; height: 148px; left: 32px; bottom: 26px; }
+  #stickKnob { width: 62px; height: 62px; margin-left: -31px; margin-top: -31px; }
   #actionCluster { right: 24px; bottom: 20px; width: 248px; height: 214px; }
-  .act-btn { width: 78px; height: 78px; font-size: 27px; }
-  #bAtk { width: 102px; height: 102px; font-size: 35px; }
-  #bDash { width: 84px; height: 84px; right: 112px; bottom: 96px; }
+  .act-btn { width: 78px; height: 78px; font-size: 26px; }
+  #bAtk { width: 100px; height: 100px; }
+  #bDash { width: 82px; height: 82px; right: 112px; bottom: 96px; }
   #bJump { right: 128px; bottom: 0px; }
-  #bRoll { right: 10px; bottom: 124px; }
+  #bSpecial { right: 10px; bottom: 124px; }
   #hintBar { left: 50%; font-size: 14px; max-width: 580px; }
 }
 
-/* Modals (Pause & Stage Clear Victory) */
+/* Modals (Pause, Continue & Stage Clear Victory) */
 .modal-backdrop {
   position: fixed;
   inset: 0;

@@ -1,80 +1,142 @@
 {
-  "run": {
-    "maxSpeed": 11.2,
-    "groundAccel": 23,
-    "airAccel": 15,
-    "gravity": 36
+  "walk": {
+    "speedX": 6.4,
+    "speedZ": 4.4,
+    "runMultiplier": 1.62,
+    "doubleTapWindowMs": 260,
+    "gravity": 36.0
   },
-  "slash": {
-    "chainWindowSec": 0.75,
+  "combo": {
+    "chainWindowSec": 0.65,
+    "depthTolerance": 0.82,
     "steps": [
-      { "durationSec": 0.17, "cooldownSec": 0.12, "stepSpeed": 7.2, "reach": 2.55, "damage": 1, "colorHex": 3718648, "heavy": false },
-      { "durationSec": 0.17, "cooldownSec": 0.12, "stepSpeed": 7.2, "reach": 2.55, "damage": 1, "colorHex": 16478597, "heavy": false },
-      { "durationSec": 0.25, "cooldownSec": 0.21, "stepSpeed": 9.6, "reach": 3.1, "damage": 2, "colorHex": 16638023, "heavy": true }
+      {
+        "id": "jab1",
+        "pose": "jab1",
+        "durationSec": 0.16,
+        "cooldownSec": 0.11,
+        "stepSpeed": 3.4,
+        "reach": 1.85,
+        "damage": 10,
+        "hitstunSec": 0.34,
+        "stagger": false,
+        "knockdown": false,
+        "knockback": 0.45,
+        "colorHex": 3718648
+      },
+      {
+        "id": "jab2",
+        "pose": "jab2",
+        "durationSec": 0.17,
+        "cooldownSec": 0.12,
+        "stepSpeed": 3.8,
+        "reach": 1.95,
+        "damage": 12,
+        "hitstunSec": 0.38,
+        "stagger": false,
+        "knockdown": false,
+        "knockback": 0.55,
+        "colorHex": 3718648
+      },
+      {
+        "id": "hook",
+        "pose": "hook",
+        "durationSec": 0.22,
+        "cooldownSec": 0.16,
+        "stepSpeed": 4.8,
+        "reach": 2.05,
+        "damage": 16,
+        "hitstunSec": 0.45,
+        "stagger": true,
+        "knockdown": false,
+        "knockback": 0.65,
+        "colorHex": 16478597
+      },
+      {
+        "id": "uppercut",
+        "pose": "uppercut",
+        "durationSec": 0.3,
+        "cooldownSec": 0.26,
+        "stepSpeed": 5.6,
+        "reach": 2.15,
+        "damage": 24,
+        "hitstunSec": 0.5,
+        "stagger": false,
+        "knockdown": true,
+        "launchVy": 8.4,
+        "knockback": 3.2,
+        "colorHex": 16638023
+      }
     ]
   },
-  "aeroWave": {
-    "speed": 19.5,
-    "lifeSec": 0.38,
-    "damage": 2,
-    "hitRadius": 1.2
+  "jump": {
+    "vy": 13.4,
+    "coyoteSec": 0.08,
+    "bufferSec": 0.12
   },
-  "diveSlam": {
-    "minAirHeight": 1.35,
-    "vy": -21.5,
-    "forwardSpeed": 7.8,
-    "shockRadius": 3.1,
-    "crateRadius": 2.6,
-    "damage": 3,
-    "hitstopMs": 68,
-    "shakeAmp": 0.35
+  "jumpKick": {
+    "durationSec": 0.28,
+    "forwardSpeed": 9.2,
+    "reach": 2.1,
+    "depthTolerance": 0.86,
+    "damage": 18,
+    "knockdown": true,
+    "knockback": 3.0
   },
   "dash": {
-    "durationSec": 0.25,
-    "cooldownSec": 0.3,
-    "speed": 22.0,
-    "damage": 3,
-    "softLockRange": 6.8,
-    "hitstopMs": 80,
-    "shakeAmp": 0.4
+    "durationSec": 0.28,
+    "cooldownSec": 0.42,
+    "speed": 17.5,
+    "reach": 1.55,
+    "depthTolerance": 0.92,
+    "damage": 24,
+    "launchSpeed": 18.0,
+    "launchVy": 5.8,
+    "hitstopMs": 75,
+    "shakeAmp": 0.38
   },
-  "overdrive": {
-    "auraSec": 0.95,
-    "dashDurationSec": 0.36,
-    "dashCooldownSec": 0.12,
-    "speed": 25.0,
-    "auraRadius": 3.0,
-    "damage": 4,
-    "softLockRange": 9.0
+  "grab": {
+    "autoRangeX": 1.05,
+    "autoRangeZ": 0.68,
+    "holdDurationSec": 3.2,
+    "holdOffsetX": 0.88,
+    "maxKnees": 3,
+    "kneeDurationSec": 0.2,
+    "kneeDamage": 10,
+    "throwDurationSec": 0.3,
+    "throwDamage": 22,
+    "throwSpeed": 17.2,
+    "throwVy": 6.4,
+    "collisionDamage": 20,
+    "collisionDepthTol": 1.05
   },
-  "jump": {
-    "vy": 13.8,
-    "doubleJumpVy": 12.8,
-    "ladderJumpVy": 13.0,
-    "coyoteSec": 0.1,
-    "bufferSec": 0.12,
-    "spinSec": 0.35
+  "weapon": {
+    "swingDurationSec": 0.24,
+    "cooldownSec": 0.18,
+    "reach": 2.45,
+    "depthTolerance": 0.95,
+    "throwSpeed": 16.5
   },
-  "stomp": {
-    "bounceVy": 12.2,
-    "damage": 3,
-    "hitstopMs": 62,
-    "shakeAmp": 0.26
-  },
-  "roll": {
-    "durationSec": 0.32,
-    "cooldownSec": 0.4,
-    "invulnSec": 0.42,
-    "speed": 16.2,
-    "perfectSlowmoSec": 0.26,
-    "perfectGaugeGain": 40
+  "special": {
+    "gaugeCost": 50,
+    "durationSec": 0.46,
+    "invulnSec": 0.72,
+    "radiusX": 3.6,
+    "radiusZ": 2.2,
+    "damage": 28,
+    "knockback": 5.2,
+    "launchVy": 7.6,
+    "hitstopMs": 85,
+    "shakeAmp": 0.45
   },
   "gauge": {
-    "lightHit": 11,
-    "heavyHit": 18,
-    "crate": 9,
-    "orb": 12,
-    "core": 25,
-    "weakPoint": 32
+    "start": 50,
+    "lightHit": 7,
+    "heavyHit": 14,
+    "hurtGain": 16,
+    "breakable": 8,
+    "orb": 15,
+    "core": 30,
+    "weakPoint": 35
   }
 }

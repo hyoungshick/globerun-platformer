@@ -1,76 +1,104 @@
-// Camera controller (moved as-is for R1; belt-scroll side camera arrives in R2).
-export function createCameraController({ camera, sunLight }) {
+// Side belt-scroll camera tilted 22.5 degrees down:
+// - Follows horizontally only (no yaw/orbit rotation)
+// - Places the street band slightly above screen centre so touch controls never cover combat
+// - Locks cleanly to encounter combat zones and boss arenas
+const TILT_DEG = 22.5;
+const TILT_RAD = (TILT_DEG * Math.PI) / 180;
+const CAM_DIST = 16.2;
+const LOOK_Y = -0.82;
+const LOOK_Z = 0.15;
+const OFFSET_Y = Math.sin(TILT_RAD) * CAM_DIST; // ~6.20m above LOOK_Y -> camY ~5.38m
+const OFFSET_Z = Math.cos(TILT_RAD) * CAM_DIST; // ~14.97m -> camZ ~15.12m
+const BASE_FOV = 34;
+
+export function createCameraController({ camera, sunLight, belt }) {
+  camera.fov = BASE_FOV;
+  camera.updateProjectionMatrix();
+
   const Cam = {
-    x: 0, y: 8.6, z: 13.4,
-    lookX: 0, lookY: 1.2, lookZ: 0,
-    leadX: 2.2, leadZ: 0,
-    fov: 40,
+    x: 0,
+    y: LOOK_Y + OFFSET_Y,
+    z: LOOK_Z + OFFSET_Z,
+    lookX: 0,
+    lookY: LOOK_Y,
+    lookZ: LOOK_Z,
+    leadX: 1.0,
     shakeTime: 0,
     shakeAmp: 0
   };
 
-  function shake(amp = 0.36, dur = 0.25) {
+  function computeHalfVisibleX() {
+    const vHalf = Math.tan(((camera.fov || BASE_FOV) * 0.5 * Math.PI) / 180) * CAM_DIST;
+    return vHalf * (camera.aspect || 2.16) * 0.92;
+  }
+
+  function computeDesiredX(P, boss) {
+    const halfVis = computeHalfVisibleX();
+    if (belt) belt.setHalfVisibleX(halfVis);
+
+    const facingLead = (P.facing || 1) * 1.15;
+    let targetX = P.x + facingLead;
+
+    if (boss && boss.active && !boss.defeated) {
+      targetX = P.x * 0.58 + boss.x * 0.42;
+    }
+
+    if (belt) {
+      const xb = belt.getActiveXBounds();
+      const span = xb.maxX - xb.minX;
+      const edgePad = Math.min(halfVis * 0.86, span * 0.5);
+      if (xb.minX + edgePad >= xb.maxX - edgePad) {
+        targetX = (xb.minX + xb.maxX) * 0.5;
+      } else {
+        targetX = Math.max(xb.minX + edgePad, Math.min(xb.maxX - edgePad, targetX));
+      }
+    }
+    return targetX;
+  }
+
+  function shake(amp = 0.34, dur = 0.24) {
     Cam.shakeTime = Math.max(Cam.shakeTime, dur);
     Cam.shakeAmp = Math.max(Cam.shakeAmp, amp);
   }
 
   function snapTo(P, boss) {
-    const bossMode = boss && boss.active && !boss.defeated;
-    Cam.leadX = 2.4;
-    Cam.leadZ = 0;
-    const focusX = bossMode ? P.x * 0.65 + boss.x * 0.35 : P.x + Cam.leadX;
-    const focusY = P.y * 0.65 + (bossMode ? 1.8 : 1.15);
-    const focusZ = bossMode ? P.z * 0.6 + boss.z * 0.25 : P.z * 0.55;
-    Cam.x = focusX;
-    Cam.y = focusY + (bossMode ? 10.2 : 7.8);
-    Cam.z = focusZ + (bossMode ? 16.2 : 12.8);
-    Cam.lookX = focusX;
-    Cam.lookY = focusY;
-    Cam.lookZ = focusZ;
+    const tx = computeDesiredX(P, boss);
+    Cam.x = tx;
+    Cam.y = LOOK_Y + OFFSET_Y;
+    Cam.z = LOOK_Z + OFFSET_Z;
+    Cam.lookX = tx;
+    Cam.lookY = LOOK_Y;
+    Cam.lookZ = LOOK_Z;
     camera.position.set(Cam.x, Cam.y, Cam.z);
     camera.lookAt(Cam.lookX, Cam.lookY, Cam.lookZ);
+    sunLight.position.set(Cam.x + 11, 22, 14);
+    sunLight.target.position.set(Cam.x, 0, 0);
+    sunLight.target.updateMatrixWorld();
   }
 
   function update(dt, P, boss) {
-    Cam.leadX += (Math.sin(P.yaw) * 2.4 + P.vx * 0.15 - Cam.leadX) * Math.min(1, dt * 5.0);
-    Cam.leadZ += (Math.cos(P.yaw) * 0.85 + P.vz * 0.10 - Cam.leadZ) * Math.min(1, dt * 5.0);
+    const desiredX = computeDesiredX(P, boss);
+    Cam.x += (desiredX - Cam.x) * Math.min(1, dt * 7.2);
+    Cam.y = LOOK_Y + OFFSET_Y;
+    Cam.z = LOOK_Z + OFFSET_Z;
+    Cam.lookX = Cam.x;
+    Cam.lookY = LOOK_Y;
+    Cam.lookZ = LOOK_Z;
 
-    const bossMode = boss && boss.active && !boss.defeated;
-    const focusX = bossMode ? P.x * 0.65 + boss.x * 0.35 : P.x + Cam.leadX;
-    const focusY = P.y * 0.65 + (bossMode ? 1.8 : 1.15);
-    const focusZ = bossMode ? P.z * 0.6 + boss.z * 0.25 : P.z * 0.55 + Cam.leadZ * 0.45;
-
-    const desiredX = focusX;
-    const desiredY = focusY + (bossMode ? 10.2 : 7.8);
-    const desiredZ = focusZ + (bossMode ? 16.2 : 12.8);
-
-    Cam.x += (desiredX - Cam.x) * Math.min(1, dt * 6.8);
-    Cam.y += (desiredY - Cam.y) * Math.min(1, dt * 5.8);
-    Cam.z += (desiredZ - Cam.z) * Math.min(1, dt * 6.2);
-    Cam.lookX += (focusX - Cam.lookX) * Math.min(1, dt * 9.0);
-    Cam.lookY += (focusY - Cam.lookY) * Math.min(1, dt * 8.0);
-    Cam.lookZ += (focusZ - Cam.lookZ) * Math.min(1, dt * 8.5);
-
-    const targetFov = (P.dashTimer > 0 || P.overdriveTimer > 0) ? 45.0 : 40.0;
-    if (Math.abs(targetFov - Cam.fov) > 0.05) {
-      Cam.fov += (targetFov - Cam.fov) * Math.min(1, dt * 13);
-      camera.fov = Cam.fov;
-      camera.updateProjectionMatrix();
-    }
-
-    let sx = 0, sy = 0;
+    let sx = 0;
+    let sy = 0;
     if (Cam.shakeTime > 0) {
       Cam.shakeTime -= dt;
-      const a = Cam.shakeAmp * (Cam.shakeTime / 0.26);
+      const a = Cam.shakeAmp * Math.max(0, Cam.shakeTime / 0.24);
       sx = (Math.random() - 0.5) * 2 * a;
       sy = (Math.random() - 0.5) * 2 * a;
     }
 
     camera.position.set(Cam.x + sx, Cam.y + sy, Cam.z);
-    camera.lookAt(Cam.lookX + sx * 0.4, Cam.lookY + sy * 0.4, Cam.lookZ);
+    camera.lookAt(Cam.lookX + sx, Cam.lookY + sy * 0.5, Cam.lookZ);
 
-    sunLight.position.set(P.x + 12, P.y + 22, P.z + 14);
-    sunLight.target.position.set(P.x, P.y, P.z);
+    sunLight.position.set(Cam.x + 11, 22, 14);
+    sunLight.target.position.set(Cam.x, 0, 0);
     sunLight.target.updateMatrixWorld();
   }
 
@@ -78,6 +106,7 @@ export function createCameraController({ camera, sunLight }) {
     state: Cam,
     shake,
     snapTo,
-    update
+    update,
+    getHalfVisibleX: computeHalfVisibleX
   };
 }

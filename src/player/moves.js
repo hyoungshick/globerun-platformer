@@ -1,107 +1,207 @@
-// Move execution driven by data/moves.json (R1 action moveset).
+// Belt-scroll moveset driven by data/moves.json:
+// - 4-hit Bumper Knuckle combo (jab1 -> jab2 -> hook [stagger] -> uppercut [knockdown])
+// - Pickup ground food / weapon; weapon swing & weapon throw
+// - Jump & Jump Kick
+// - Nitro Dash Ram (also triggered by Run + Attack!)
+// - Special Nitro Burst (uses gauge instead of HP; breaks enemy grabs!)
 export function createMovesSystem(getCtx) {
-  function triggerAttackComboOrDive(inp) {
+  function handleAttackButton(inp) {
     const ctx = getCtx();
     const P = ctx.player.state;
     const movesCfg = ctx.data.moves;
-    if (P.slashCd > 0 || P.dashTimer > 0) return;
-    P.onLadder = null;
 
-    const diveCfg = movesCfg.diveSlam;
-    if (!P.grounded && P.y - P.groundY > diveCfg.minAirHeight && !P.diveSlamming) {
-      P.diveSlamming = true;
-      P.vy = diveCfg.vy;
-      P.vx = Math.sin(P.yaw) * diveCfg.forwardSpeed;
-      P.vz = Math.cos(P.yaw) * diveCfg.forwardSpeed;
+    if (P.downTimer > 0 || P.getupTimer > 0 || P.hurtTimer > 0 || P.specialTimer > 0) return;
+    if (P.grabbedBy) {
+      // Mashing attack helps shake out of enemy grab
+      P.grabbedEscapeProgress += 0.24;
+      return;
+    }
+    if (P.actionCd > 0 || P.dashTimer > 0) return;
+
+    // 1. Holding a grabbed enemy -> Throw (if stick forward/back) or Knee strike
+    if (P.grabTarget && P.grabTarget.alive) {
+      if (inp && Math.abs(inp.moveX) > 0.30) {
+        ctx.grab.executeThrow(Math.sign(inp.moveX));
+      } else {
+        ctx.grab.executeKneeStrike();
+      }
+      return;
+    }
+
+    // 2. Airborne -> Jump Kick!
+    if (!P.grounded) {
+      if (!P.jumpKicking) {
+        const jk = movesCfg.jumpKick;
+        if (inp && Math.abs(inp.moveX) > 0.2) P.facing = Math.sign(inp.moveX);
+        P.jumpKicking = true;
+        P.jumpKickHitSet = new Set();
+        P.pose = 'jump_kick';
+        P.vx = P.facing * jk.forwardSpeed;
+        ctx.audio.play('slash', { combo: P.combo });
+      }
+      return;
+    }
+
+    // 3. Standing over a ground pickup (food or weapon) -> Pick up!
+    if (ctx.items && ctx.items.tryPickupNearest(ctx)) {
+      P.pose = 'pickup';
+      P.actionTimer = 0.18;
+      P.actionDuration = 0.18;
+      P.actionCd = 0.16;
+      P.vx = 0;
+      P.vz = 0;
+      return;
+    }
+
+    // 4. Running + Attack -> Nitro Dash Ram!
+    if (inp && inp.running) {
+      triggerDashRam(inp);
+      return;
+    }
+
+    if (inp && Math.abs(inp.moveX) > 0.2) {
+      P.facing = Math.sign(inp.moveX);
+    }
+
+    // 5. Holding a pickup weapon -> Weapon Swing!
+    if (P.heldWeapon) {
+      triggerWeaponSwing();
+      return;
+    }
+
+    // 6. Unarmed 4-Hit Bumper Knuckle Combo (Jab -> Jab -> Hook -> Uppercut)
+    const comboCfg = movesCfg.combo;
+    if (P.comboChainWindow > 0) {
+      P.comboStep = (P.comboStep + 1) % comboCfg.steps.length;
+    } else {
+      P.comboStep = 0;
+    }
+    const step = comboCfg.steps[P.comboStep];
+
+    P.comboChainWindow = comboCfg.chainWindowSec;
+    P.pose = step.pose;
+    P.actionTimer = step.durationSec;
+    P.actionDuration = step.durationSec;
+    P.actionCd = step.cooldownSec;
+    P.vx = P.facing * step.stepSpeed;
+    P.vz = 0;
+
+    ctx.player.setPunchArcColor(step.colorHex, step.knockdown ? 1.25 : 0.95);
+    ctx.audio.play(step.knockdown ? 'stomp' : 'slash', { combo: P.combo });
+
+    if (step.knockdown) {
+      ctx.fx.spawnShockwave(P.x + P.facing * 0.9, P.y + 0.2, P.z, 0xfde047, 2.2, 0.20);
+    }
+
+    ctx.hitbox.applyBeltBoxHit(ctx, {
+      reach: step.reach,
+      depthTol: comboCfg.depthTolerance,
+      damage: step.damage,
+      dirX: P.facing,
+      hitstunSec: step.hitstunSec,
+      stagger: step.stagger,
+      knockdown: step.knockdown,
+      launchVy: step.launchVy || 0,
+      knockback: step.knockback,
+      calloutKey: step.knockdown ? 'popup.uppercut' : null,
+      source: step.id
+    });
+  }
+
+  function triggerWeaponSwing() {
+    const ctx = getCtx();
+    const P = ctx.player.state;
+    const w = P.heldWeapon;
+    if (!w) return;
+    const wCfg = ctx.data.moves.weapon;
+
+    P.pose = 'weapon_swing';
+    P.actionTimer = wCfg.swingDurationSec;
+    P.actionDuration = wCfg.swingDurationSec;
+    P.actionCd = wCfg.cooldownSec;
+    P.vx = P.facing * 4.2;
+    P.vz = 0;
+
+    ctx.player.setPunchArcColor(0xf97316, 1.3);
+    ctx.audio.play('stomp', { combo: P.combo });
+
+    const hitCount = ctx.hitbox.applyBeltBoxHit(ctx, {
+      reach: w.cfg.reach || wCfg.reach,
+      depthTol: wCfg.depthTolerance,
+      damage: w.cfg.damage || 24,
+      dirX: P.facing,
+      hitstunSec: 0.48,
+      stagger: false,
+      knockdown: true,
+      launchVy: 6.4,
+      knockback: 3.4,
+      calloutKey: 'popup.coneHit',
+      source: 'weapon'
+    });
+
+    if (hitCount > 0) {
+      w.durability -= 1;
+      if (w.durability <= 0) {
+        ctx.fx.spawnPopup(P.x + P.facing * 1.1, P.y + 1.5, P.z, ctx.i18n.t('popup.coneBreak'), 'crit');
+        ctx.fx.spawnDebris(P.x + P.facing * 1.1, P.y + 0.9, P.z, [0xf97316, 0xffffff], 8, 1.0);
+        ctx.player.destroyHeldWeapon();
+      }
+    }
+  }
+
+  function triggerDashRam(inp) {
+    const ctx = getCtx();
+    const P = ctx.player.state;
+    const dCfg = ctx.data.moves.dash;
+
+    if (P.downTimer > 0 || P.getupTimer > 0 || P.hurtTimer > 0 || P.grabbedBy) return;
+    if (P.dashCd > 0 || P.dashTimer > 0) return;
+
+    if (P.grabTarget) {
+      ctx.grab.releaseGrab(false);
+    }
+
+    if (inp && Math.abs(inp.moveX) > 0.2) {
+      P.facing = Math.sign(inp.moveX);
+    }
+
+    // If holding a weapon and pressing Dash, hurl the weapon down the street!
+    if (P.heldWeapon) {
+      const w = ctx.player.takeHeldWeapon();
+      ctx.thrown.launchWeapon(w, {
+        x: P.x + P.facing * 0.8,
+        y: P.y + 0.95,
+        z: P.z,
+        dirX: P.facing,
+        speed: ctx.data.moves.weapon.throwSpeed,
+        damage: (w.cfg && w.cfg.throwDamage) || 30
+      });
+      ctx.pose = 'throw_fwd';
+      P.pose = 'throw_fwd';
+      P.actionTimer = 0.22;
+      P.actionDuration = 0.22;
+      P.dashCd = 0.24;
       ctx.audio.play('dash');
       return;
     }
 
-    const tgt = ctx.hitbox.findBestTarget(ctx, 4.8);
-    if (tgt) {
-      P.yaw = Math.atan2(tgt.x - P.x, tgt.z - P.z);
-    } else if (inp && inp.moveMag > 0.14) {
-      P.yaw = Math.atan2(inp.moveX, inp.moveZ);
-    }
+    P.dashTimer = dCfg.durationSec;
+    P.dashCd = dCfg.cooldownSec;
+    P.dashHitSet = new Set();
+    P.pose = 'dash';
+    P.vx = P.facing * dCfg.speed;
+    P.vz = (inp && inp.moveZ ? inp.moveZ * 2.2 : 0);
+    P.happyTimer = 0.35;
 
-    const slashCfg = movesCfg.slash;
-    if (P.comboChainWindow > 0) {
-      P.comboStep = (P.comboStep + 1) % slashCfg.steps.length;
-    } else {
-      P.comboStep = 0;
-    }
-    const step = slashCfg.steps[P.comboStep];
-    const isFinisher = !!step.heavy;
-
-    P.comboChainWindow = slashCfg.chainWindowSec;
-    P.slashTimer = step.durationSec;
-    P.slashDuration = step.durationSec;
-    P.slashCd = step.cooldownSec;
-
-    P.vx = Math.sin(P.yaw) * step.stepSpeed;
-    P.vz = Math.cos(P.yaw) * step.stepSpeed;
-
-    ctx.player.setSlashColor(step.colorHex);
-    ctx.audio.play(isFinisher ? 'stomp' : 'slash', { combo: P.combo });
-
-    if (isFinisher) {
-      ctx.fx.spawnShockwave(P.x, P.y, P.z, 0xfde047, 3.2, 0.24);
-      ctx.fx.spawnAeroWave(P.x, P.y, P.z, P.yaw, movesCfg.aeroWave);
-    }
-
-    ctx.hitbox.applyMeleeArc(ctx, {
-      reach: step.reach,
-      damage: step.damage,
-      fx: Math.sin(P.yaw),
-      fz: Math.cos(P.yaw),
-      heavy: isFinisher,
-      calloutKey: isFinisher ? 'popup.cyclone' : null
-    });
-  }
-
-  function triggerRocketDash(inp, isOverdrive = false) {
-    const ctx = getCtx();
-    const P = ctx.player.state;
-    const dashCfg = ctx.data.moves.dash;
-    const odCfg = ctx.data.moves.overdrive;
-
-    if (!isOverdrive && P.dashCd > 0) return;
-    if (!P.grounded && !P.canAirDash && !isOverdrive) return;
-    if (!P.grounded && !isOverdrive) P.canAirDash = false;
-
-    P.onLadder = null;
-    P.rollTimer = 0;
-    P.diveSlamming = false;
-
-    if (P.y - P.groundY > 0.1 && P.y - P.groundY < 1.4 && P.vy > 0) {
-      P.vy = 0;
-      P.y = Math.min(P.y, P.groundY + 0.32);
-    } else {
-      P.vy = 0;
-    }
-
-    const tgt = ctx.hitbox.findBestTarget(ctx, isOverdrive ? odCfg.softLockRange : dashCfg.softLockRange);
-    if (tgt) {
-      P.yaw = Math.atan2(tgt.x - P.x, tgt.z - P.z);
-    } else if (inp && inp.moveMag > 0.18) {
-      P.yaw = Math.atan2(inp.moveX, inp.moveZ);
-    }
-
-    P.dashDirX = Math.sin(P.yaw);
-    P.dashDirZ = Math.cos(P.yaw);
-    P.dashTimer = isOverdrive ? odCfg.dashDurationSec : dashCfg.durationSec;
-    P.dashCd = isOverdrive ? odCfg.dashCooldownSec : dashCfg.cooldownSec;
-    P.isOverdriveDash = !!isOverdrive;
-    P.invulnTimer = Math.max(P.invulnTimer, P.dashTimer + 0.1);
-    P.happyTimer = 0.45;
-
-    ctx.audio.play(isOverdrive ? 'ult' : 'dash', { combo: P.combo });
-    ctx.fx.spawnShockwave(P.x, P.y, P.z, isOverdrive ? 0xfacc15 : 0xf97316, isOverdrive ? 4.2 : 2.6, 0.22);
+    ctx.audio.play('dash', { combo: P.combo });
+    ctx.fx.spawnShockwave(P.x, P.y + 0.05, P.z, 0xf97316, 2.2, 0.20);
   }
 
   function triggerJumpPress() {
     const ctx = getCtx();
     const P = ctx.player.state;
+    if (P.downTimer > 0 || P.getupTimer > 0 || P.hurtTimer > 0 || P.grabbedBy) return;
+    if (P.grabTarget) ctx.grab.releaseGrab(false);
     P.jumpBufferTimer = ctx.data.moves.jump.bufferSec;
     tryConsumeJump();
   }
@@ -112,108 +212,78 @@ export function createMovesSystem(getCtx) {
     const jCfg = ctx.data.moves.jump;
     if (P.jumpBufferTimer <= 0) return false;
 
-    if (P.onLadder) {
-      P.onLadder = null;
-      P.ladderExitCd = 0.25;
-      P.vy = jCfg.ladderJumpVy;
-      P.jumpsLeft = 1;
-      P.jumpBufferTimer = 0;
-      ctx.audio.play('jump');
-      return true;
-    }
-
     if (P.grounded || P.coyoteTimer > 0) {
       P.grounded = false;
       P.coyoteTimer = 0;
       P.jumpBufferTimer = 0;
       P.vy = jCfg.vy;
-      P.jumpsLeft = 1;
-      P.rollTimer = 0;
+      P.jumpKicking = false;
+      P.actionTimer = 0;
+      P.pose = 'jump';
       ctx.audio.play('jump');
-      ctx.fx.spawnShockwave(P.x, P.y, P.z, 0xbae6fd, 1.6, 0.18);
-      return true;
-    }
-
-    if (P.jumpsLeft > 0) {
-      P.jumpsLeft = 0;
-      P.jumpBufferTimer = 0;
-      P.vy = jCfg.doubleJumpVy;
-      P.rollTimer = 0;
-      P.diveSlamming = false;
-      P.doubleJumpSpin = jCfg.spinSec;
-      ctx.audio.play('doubleJump');
-      ctx.fx.spawnShockwave(P.x, P.y, P.z, 0x38bdf8, 2.2, 0.22);
+      ctx.fx.spawnShockwave(P.x, 0.03, P.z, 0xbae6fd, 1.5, 0.16);
       return true;
     }
     return false;
   }
 
-  function triggerRoll(inp) {
+  function triggerSpecial() {
     const ctx = getCtx();
     const P = ctx.player.state;
-    const rCfg = ctx.data.moves.roll;
-    if (P.rollCd > 0 || P.rollTimer > 0) return;
+    const spCfg = ctx.data.moves.special;
 
-    P.onLadder = null;
+    if (P.downTimer > 0 || P.specialTimer > 0) return;
+    if (P.gauge < spCfg.gaugeCost) return;
+
+    const wasGrabbed = !!P.grabbedBy;
+    if (P.grabbedBy) {
+      const gEnemy = P.grabbedBy;
+      P.grabbedBy = null;
+      P.grabbedEscapeProgress = 0;
+      if (gEnemy.alive) {
+        gEnemy.holdingPlayer = false;
+        gEnemy.state = 'stagger';
+        gEnemy.timer = 1.2;
+      }
+    }
+    if (P.grabTarget) {
+      ctx.grab.releaseGrab(false);
+    }
+
+    P.gauge = Math.max(0, P.gauge - spCfg.gaugeCost);
+    P.specialTimer = spCfg.durationSec;
+    P.actionTimer = spCfg.durationSec;
+    P.actionDuration = spCfg.durationSec;
     P.dashTimer = 0;
-    P.diveSlamming = false;
+    P.hurtTimer = 0;
+    P.invulnTimer = Math.max(P.invulnTimer, spCfg.invulnSec);
+    P.happyTimer = 0.8;
+    P.vx = 0;
+    P.vz = 0;
+    P.pose = 'special';
 
-    const ov = inp && inp.rollOverride;
-    if (ov && (ov.dx !== 0 || ov.dz !== 0)) {
-      const l = Math.hypot(ov.dx, ov.dz);
-      P.rollDirX = ov.dx / l;
-      P.rollDirZ = ov.dz / l;
-    } else if (inp && inp.moveMag > 0.14) {
-      P.rollDirX = inp.moveX / inp.moveMag;
-      P.rollDirZ = inp.moveZ / inp.moveMag;
-    } else {
-      P.rollDirX = Math.sin(P.yaw);
-      P.rollDirZ = Math.cos(P.yaw);
-    }
+    ctx.audio.play('ult', { combo: P.combo });
+    ctx.fx.flashScreen('overdrive', 300);
+    ctx.damage.hitstopAndShake(spCfg.hitstopMs, spCfg.shakeAmp);
+    ctx.fx.spawnShockwave(P.x, P.y + 0.08, P.z, 0xfacc15, 5.2, 0.36);
+    ctx.fx.spawnDebris(P.x, P.y + 0.8, P.z, [0x38bdf8, 0xfacc15, 0xf97316], 14, 1.25);
+    ctx.fx.spawnPopup(
+      P.x,
+      P.y + 1.95,
+      P.z,
+      ctx.i18n.t(wasGrabbed ? 'popup.grabBreak' : 'popup.nitroBurst'),
+      'crit'
+    );
 
-    P.yaw = Math.atan2(P.rollDirX, P.rollDirZ);
-    P.rollTimer = rCfg.durationSec;
-    P.rollCd = rCfg.cooldownSec;
-    P.invulnTimer = Math.max(P.invulnTimer, rCfg.invulnSec);
-    ctx.audio.play('roll');
-
-    if (ctx.hitbox.isPlayerInsideRedTelegraph(ctx)) {
-      ctx.loop.triggerSlowmo(rCfg.perfectSlowmoSec, 0.34);
-      P.dashCd = 0;
-      P.canAirDash = true;
-      ctx.audio.play('perfectDodge');
-      ctx.fx.flashScreen('perfect', 280);
-      ctx.damage.addGauge(rCfg.perfectGaugeGain);
-      ctx.damage.addCombo(2);
-      ctx.fx.spawnShockwave(P.x, P.y, P.z, 0x38bdf8, 4.4, 0.32);
-      ctx.fx.spawnPopup(P.x, P.y + 1.75, P.z, ctx.i18n.t('popup.perfectEvade'), 'dodge');
-    }
-  }
-
-  function triggerOverdrive(inp) {
-    const ctx = getCtx();
-    const P = ctx.player.state;
-    const odCfg = ctx.data.moves.overdrive;
-    if (P.gauge < 100) return;
-
-    P.gauge = 0;
-    P.overdriveTimer = odCfg.auraSec;
-    P.invulnTimer = 1.1;
-    P.happyTimer = 1.0;
-    ctx.fx.flashScreen('overdrive', 380);
-    ctx.camera.shake(0.40, 0.34);
-    triggerRocketDash(inp, true);
-    ctx.fx.spawnShockwave(P.x, P.y, P.z, 0xfde047, 6.2, 0.4);
-    ctx.fx.spawnPopup(P.x, P.y + 2.0, P.z, ctx.i18n.t('popup.hyperDash'), 'crit');
+    ctx.hitbox.applySpecialBurst(ctx, spCfg);
     ctx.events.emit('hud:sync');
   }
 
   return {
-    triggerAttackComboOrDive,
-    triggerRocketDash,
+    handleAttackButton,
+    triggerDashRam,
     triggerJumpPress,
     tryConsumeJump,
-    triggerRoll,
-    triggerOverdrive
+    triggerSpecial
   };
 }

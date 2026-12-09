@@ -1,4 +1,4 @@
-// Circular virtual thumbstick, action buttons & keyboard -> unified InputState per frame.
+// 8-direction stick (double-push in same direction to Run), 4 action buttons (Attack, Jump, Dash, Special) & keyboard.
 export function createInput({ audio, isPaused }) {
   const dom = {
     stickZone: document.getElementById('stickZone'),
@@ -7,7 +7,7 @@ export function createInput({ audio, isPaused }) {
     bAtk: document.getElementById('bAtk'),
     bDash: document.getElementById('bDash'),
     bJump: document.getElementById('bJump'),
-    bRoll: document.getElementById('bRoll')
+    bSpecial: document.getElementById('bSpecial')
   };
 
   const keys = { w: false, s: false, a: false, d: false };
@@ -17,24 +17,30 @@ export function createInput({ audio, isPaused }) {
   let stickOriginX = 90;
   let stickOriginY = 0;
   const STICK_MAX_R = 44;
-  let lastFlickTime = 0;
-  let lastFlickAngle = 0;
-  let flickArmed = true;
+
+  // Double-push / double-tap run state
+  let runActive = false;
+  let runDirX = 0;
+  let lastStickSector = 0;
+  let lastStickPushTime = 0;
+  let stickReturnedNeutral = true;
+  const lastKeyTap = { L: 0, R: 0 };
 
   const actions = {
     attack: false,
     dash: false,
     jump: false,
-    roll: false,
-    rollOverride: null,
-    overdrive: false,
-    pause: false
+    special: false,
+    pause: false,
+    mashCount: 0
   };
 
   function resetStickVisual() {
     stickPtrId = null;
     stickX = 0;
     stickZ = 0;
+    runActive = false;
+    stickReturnedNeutral = true;
     if (dom.stickBase) {
       dom.stickBase.classList.remove('active');
       dom.stickBase.style.left = '';
@@ -78,26 +84,34 @@ export function createInput({ audio, isPaused }) {
       dom.stickKnob.style.transform = `translate3d(${(Math.cos(ang) * clamped).toFixed(1)}px, ${(Math.sin(ang) * clamped).toFixed(1)}px, 0px)`;
 
       const norm = dist / STICK_MAX_R;
-      if (norm < 0.12) {
+      if (norm < 0.16) {
         stickX = 0;
         stickZ = 0;
-        flickArmed = true;
+        if (!stickReturnedNeutral) actions.mashCount++;
+        stickReturnedNeutral = true;
+        runActive = false;
       } else {
-        const eff = Math.min(1, (norm - 0.12) / 0.88);
-        stickX = Math.cos(ang) * eff;
-        stickZ = Math.sin(ang) * eff;
+        // Snap angle cleanly to 8 directions while preserving analog speed feel
+        const octant = Math.round(ang / (Math.PI / 4));
+        const snappedAng = octant * (Math.PI / 4);
+        const eff = Math.min(1, (norm - 0.16) / 0.84);
+        stickX = Math.cos(snappedAng) * eff;
+        stickZ = Math.sin(snappedAng) * eff;
 
-        if (eff > 0.86 && flickArmed) {
-          flickArmed = false;
+        if (eff > 0.72 && stickReturnedNeutral) {
+          stickReturnedNeutral = false;
+          actions.mashCount++;
+          const horizSign = Math.abs(stickX) > 0.35 ? Math.sign(stickX) : 0;
+          const sector = octant;
           const now = performance.now();
-          let aDiff = Math.abs(ang - lastFlickAngle);
-          if (aDiff > Math.PI) aDiff = Math.PI * 2 - aDiff;
-          if (now - lastFlickTime < 240 && aDiff < 0.72) {
-            actions.roll = true;
-            lastFlickTime = 0;
+          if (now - lastStickPushTime < 280 && (sector === lastStickSector || (horizSign !== 0 && horizSign === runDirX))) {
+            runActive = true;
+            runDirX = horizSign;
+            lastStickPushTime = 0;
           } else {
-            lastFlickTime = now;
-            lastFlickAngle = ang;
+            lastStickPushTime = now;
+            lastStickSector = sector;
+            runDirX = horizSign;
           }
         }
       }
@@ -105,7 +119,22 @@ export function createInput({ audio, isPaused }) {
 
     ['pointerup', 'pointercancel'].forEach((ev) => {
       dom.stickZone.addEventListener(ev, (e) => {
-        if (e.pointerId === stickPtrId) resetStickVisual();
+        if (e.pointerId === stickPtrId) {
+          stickPtrId = null;
+          stickX = 0;
+          stickZ = 0;
+          runActive = false;
+          stickReturnedNeutral = true;
+          if (dom.stickBase) {
+            dom.stickBase.classList.remove('active');
+            dom.stickBase.style.left = '';
+            dom.stickBase.style.bottom = '';
+            dom.stickBase.style.top = '';
+          }
+          if (dom.stickKnob) {
+            dom.stickKnob.style.transform = 'translate3d(0px, 0px, 0px)';
+          }
+        }
       });
     });
   }
@@ -116,7 +145,10 @@ export function createInput({ audio, isPaused }) {
       e.preventDefault();
       audio.unlock();
       el.classList.add('on');
-      if (!isPaused()) actions[key] = true;
+      if (!isPaused()) {
+        actions[key] = true;
+        actions.mashCount++;
+      }
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => {
       el.addEventListener(ev, () => el.classList.remove('on'));
@@ -126,9 +158,8 @@ export function createInput({ audio, isPaused }) {
   bindActionBtn(dom.bAtk, 'attack');
   bindActionBtn(dom.bDash, 'dash');
   bindActionBtn(dom.bJump, 'jump');
-  bindActionBtn(dom.bRoll, 'roll');
+  bindActionBtn(dom.bSpecial, 'special');
 
-  const lastKeyTap = {};
   window.addEventListener('keydown', (e) => {
     if (e.repeat) return;
     audio.unlock();
@@ -139,44 +170,37 @@ export function createInput({ audio, isPaused }) {
       return;
     }
     if (isPaused()) return;
+    actions.mashCount++;
 
-    const checkDoubleDir = (dirName, dx, dz) => {
+    const checkDoubleDir = (dirKey, sign) => {
       const now = performance.now();
-      if (lastKeyTap[dirName] && now - lastKeyTap[dirName] < 240) {
-        lastKeyTap[dirName] = 0;
-        actions.roll = true;
-        actions.rollOverride = { dx, dz };
+      if (lastKeyTap[dirKey] && now - lastKeyTap[dirKey] < 270) {
+        runActive = true;
+        runDirX = sign;
+        lastKeyTap[dirKey] = 0;
       } else {
-        lastKeyTap[dirName] = now;
+        lastKeyTap[dirKey] = now;
       }
     };
 
-    if (e.key === 'ArrowLeft' || k === 'a') { keys.a = true; checkDoubleDir('L', -1, 0); }
-    if (e.key === 'ArrowRight' || k === 'd') { keys.d = true; checkDoubleDir('R', 1, 0); }
-    if (e.key === 'ArrowUp' || k === 'w') { keys.w = true; checkDoubleDir('U', 0, -1); }
-    if (e.key === 'ArrowDown' || k === 's') { keys.s = true; checkDoubleDir('D', 0, 1); }
+    if (e.key === 'ArrowLeft' || k === 'a') { keys.a = true; checkDoubleDir('L', -1); }
+    if (e.key === 'ArrowRight' || k === 'd') { keys.d = true; checkDoubleDir('R', 1); }
+    if (e.key === 'ArrowUp' || k === 'w') { keys.w = true; }
+    if (e.key === 'ArrowDown' || k === 's') { keys.s = true; }
 
-    if (e.key === ' ') {
-      e.preventDefault();
-      const now = performance.now();
-      if (lastKeyTap.space && now - lastKeyTap.space < 230) {
-        lastKeyTap.space = 0;
-        actions.dash = true;
-      } else {
-        lastKeyTap.space = now;
-        actions.jump = true;
-      }
-    }
     if (k === 'j' || k === 'z' || e.key === 'Enter') actions.attack = true;
+    if (k === 'k' || e.key === ' ') {
+      e.preventDefault();
+      actions.jump = true;
+    }
     if (k === 'e' || k === 'x') actions.dash = true;
-    if (e.key === 'Shift' || k === 'c' || k === 'k') actions.roll = true;
-    if (k === 'q' || k === 'l') actions.overdrive = true;
+    if (k === 'l' || k === 'q' || e.key === 'Shift') actions.special = true;
   });
 
   window.addEventListener('keyup', (e) => {
     const k = e.key.toLowerCase();
-    if (e.key === 'ArrowLeft' || k === 'a') keys.a = false;
-    if (e.key === 'ArrowRight' || k === 'd') keys.d = false;
+    if (e.key === 'ArrowLeft' || k === 'a') { keys.a = false; if (!keys.d && stickPtrId === null) runActive = false; }
+    if (e.key === 'ArrowRight' || k === 'd') { keys.d = false; if (!keys.a && stickPtrId === null) runActive = false; }
     if (e.key === 'ArrowUp' || k === 'w') keys.w = false;
     if (e.key === 'ArrowDown' || k === 's') keys.s = false;
   });
@@ -192,27 +216,30 @@ export function createInput({ audio, isPaused }) {
       mz = kz / kl;
     }
     const mag = Math.min(1, Math.hypot(mx, mz));
+    if (mag < 0.1) runActive = false;
+    if (runActive && runDirX !== 0 && mx !== 0 && Math.sign(mx) !== runDirX) {
+      runActive = false;
+    }
 
     const frameState = {
       moveX: mx,
       moveZ: mz,
       moveMag: mag,
+      running: runActive && mag > 0.25,
       attack: actions.attack,
       dash: actions.dash,
       jump: actions.jump,
-      roll: actions.roll,
-      rollOverride: actions.rollOverride,
-      overdrive: actions.overdrive,
-      pause: actions.pause
+      special: actions.special,
+      pause: actions.pause,
+      mashCount: actions.mashCount
     };
 
     actions.attack = false;
     actions.dash = false;
     actions.jump = false;
-    actions.roll = false;
-    actions.rollOverride = null;
-    actions.overdrive = false;
+    actions.special = false;
     actions.pause = false;
+    actions.mashCount = 0;
 
     return frameState;
   }

@@ -1,4 +1,4 @@
-// Stage clear 3-star victory modal (displays exact clearTime === saved bestTime).
+// Stage clear 3-star victory modal displaying score, rank, and exact clearTime === saved bestTime.
 export function createResults(getCtx, menus) {
   const victoryModal = document.getElementById('victoryModal');
   const vicTitle = document.getElementById('vicTitle');
@@ -12,7 +12,11 @@ export function createResults(getCtx, menus) {
     const ctx = getCtx();
     const t = ctx.i18n.t;
 
-    if (vicTitle) vicTitle.textContent = t('victory.title');
+    if (vicTitle) {
+      vicTitle.textContent = payload.stageId === 'seoul-gwanghwamun'
+        ? t('victory.seoulTitle')
+        : t('victory.title');
+    }
     if (vicStars) {
       let sHtml = '';
       for (let i = 1; i <= 3; i++) {
@@ -24,10 +28,10 @@ export function createResults(getCtx, menus) {
       const timeStr = Number(payload.clearTime).toFixed(1);
       const bestStr = Number(payload.bestTime).toFixed(1);
       vicSummary.innerHTML = t('victory.summary', {
+        score: payload.score !== undefined ? payload.score : ctx.player.state.score,
+        rank: payload.rank || 'A',
         time: timeStr,
-        best: bestStr,
-        cores: payload.coresFound,
-        totalCores: payload.totalCores
+        best: bestStr
       });
     }
   }

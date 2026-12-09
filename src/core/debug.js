@@ -36,29 +36,35 @@ export function createDebug(searchStr = window.location.search) {
     }
   }
 
-  // Applies one-time or per-load debug teleports (?zone=<checkpointIdx> or ?skip=boss)
   let initialApplied = false;
   function applyInitialStageOptions(ctx) {
     if (initialApplied) return;
     initialApplied = true;
 
-    const P = ctx.player.state;
     const stageData = ctx.world.stageData;
     if (!stageData) return;
 
     if (skip === 'boss' && ctx.world.boss) {
       const b = ctx.world.boss;
-      const targetX = Math.max((b.spec.triggerX || 82) + 8, (b.spec.x || 104) - 12);
-      const targetY = b.spec.y || 0;
-      const targetZ = b.spec.z || 0;
-      teleport(ctx, targetX, targetY, targetZ);
+      if (ctx.encounters) ctx.encounters.markAllCleared();
+      const targetX = Math.max((b.spec.triggerX || 82) + 4, (b.spec.x || 96) - 9.5);
+      teleport(ctx, targetX, 0, 0);
       return;
     }
 
-    if (zone !== null && Array.isArray(stageData.checkpoints) && stageData.checkpoints.length > 0) {
-      const idx = Math.min(zone, stageData.checkpoints.length - 1);
-      const cp = stageData.checkpoints[idx];
-      teleport(ctx, cp.x, (cp.y || 0) + 0.05, cp.z || 0);
+    if (zone !== null) {
+      if (Array.isArray(stageData.encounters) && stageData.encounters.length > 0) {
+        const idx = Math.min(zone, stageData.encounters.length - 1);
+        if (ctx.encounters) ctx.encounters.skipBeforeIndex(idx);
+        const enc = stageData.encounters[idx];
+        teleport(ctx, enc.triggerX, 0, 0);
+        return;
+      }
+      if (Array.isArray(stageData.checkpoints) && stageData.checkpoints.length > 0) {
+        const idx = Math.min(zone, stageData.checkpoints.length - 1);
+        const cp = stageData.checkpoints[idx];
+        teleport(ctx, cp.x, 0, cp.z || 0);
+      }
     }
   }
 
@@ -70,9 +76,9 @@ export function createDebug(searchStr = window.location.search) {
     P.vx = 0;
     P.vy = 0;
     P.vz = 0;
+    P.facing = 1;
     P.yaw = Math.PI / 2;
     P.checkpoint = { x, y, z };
-    P.lastSafePos = { x, y, z };
     ctx.camera.snapTo(P, ctx.world.boss);
   }
 
