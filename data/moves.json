@@ -1,0 +1,80 @@
+{
+  "run": {
+    "maxSpeed": 11.2,
+    "groundAccel": 23,
+    "airAccel": 15,
+    "gravity": 36
+  },
+  "slash": {
+    "chainWindowSec": 0.75,
+    "steps": [
+      { "durationSec": 0.17, "cooldownSec": 0.12, "stepSpeed": 7.2, "reach": 2.55, "damage": 1, "colorHex": 3718648, "heavy": false },
+      { "durationSec": 0.17, "cooldownSec": 0.12, "stepSpeed": 7.2, "reach": 2.55, "damage": 1, "colorHex": 16478597, "heavy": false },
+      { "durationSec": 0.25, "cooldownSec": 0.21, "stepSpeed": 9.6, "reach": 3.1, "damage": 2, "colorHex": 16638023, "heavy": true }
+    ]
+  },
+  "aeroWave": {
+    "speed": 19.5,
+    "lifeSec": 0.38,
+    "damage": 2,
+    "hitRadius": 1.2
+  },
+  "diveSlam": {
+    "minAirHeight": 1.35,
+    "vy": -21.5,
+    "forwardSpeed": 7.8,
+    "shockRadius": 3.1,
+    "crateRadius": 2.6,
+    "damage": 3,
+    "hitstopMs": 68,
+    "shakeAmp": 0.35
+  },
+  "dash": {
+    "durationSec": 0.25,
+    "cooldownSec": 0.3,
+    "speed": 22.0,
+    "damage": 3,
+    "softLockRange": 6.8,
+    "hitstopMs": 80,
+    "shakeAmp": 0.4
+  },
+  "overdrive": {
+    "auraSec": 0.95,
+    "dashDurationSec": 0.36,
+    "dashCooldownSec": 0.12,
+    "speed": 25.0,
+    "auraRadius": 3.0,
+    "damage": 4,
+    "softLockRange": 9.0
+  },
+  "jump": {
+    "vy": 13.8,
+    "doubleJumpVy": 12.8,
+    "ladderJumpVy": 13.0,
+    "coyoteSec": 0.1,
+    "bufferSec": 0.12,
+    "spinSec": 0.35
+  },
+  "stomp": {
+    "bounceVy": 12.2,
+    "damage": 3,
+    "hitstopMs": 62,
+    "shakeAmp": 0.26
+  },
+  "roll": {
+    "durationSec": 0.32,
+    "cooldownSec": 0.4,
+    "invulnSec": 0.42,
+    "speed": 16.2,
+    "perfectSlowmoSec": 0.26,
+    "perfectGaugeGain": 40
+  },
+  "gauge": {
+    "lightHit": 11,
+    "heavyHit": 18,
+    "crate": 9,
+    "orb": 12,
+    "core": 25,
+    "weakPoint": 32
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "test-room": {
+    "id": "test-room",
+    "nameKo": "네온 액션 아레나",
+    "nameEn": "NEON ACTION ARENA",
+    "lat": null,
+    "lon": null,
+    "utcOffset": null,
+    "theme": "training",
+    "bgm": "training-ground",
+    "gimmick": null,
+    "boss": null
+  },
+  "seoul-gwanghwamun": {
+    "id": "seoul-gwanghwamun",
+    "cityCode": "SEOUL",
+    "nameKo": "서울 광화문",
+    "nameEn": "SEOUL GWANGHWAMUN",
+    "lat": 37.5759,
+    "lon": 126.9768,
+    "utcOffset": 9,
+    "theme": "seoul",
+    "bgm": "asia_neon",
+    "gimmick": "fire-arrows",
+    "boss": "seoul"
+  }
+}

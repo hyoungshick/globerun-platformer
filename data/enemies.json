@@ -1,0 +1,60 @@
+{
+  "patrol-car": {
+    "hp": 2,
+    "speed": 2.5,
+    "damage": 0.5,
+    "hitR": 0.88,
+    "height": 1.1,
+    "stompable": true,
+    "shadowRadius": 0.78,
+    "aggroRange": 6.8,
+    "lungeWarnSec": 0.62,
+    "lungeDurSec": 0.44,
+    "lungeSpeed": 10.5,
+    "lungeCooldownSec": 2.0,
+    "baseHex": 15680580
+  },
+  "hopper-bike": {
+    "hp": 2,
+    "speed": 6.5,
+    "damage": 0.5,
+    "hitR": 0.84,
+    "height": 1.15,
+    "stompable": true,
+    "shadowRadius": 0.78,
+    "crouchSec": 0.4,
+    "hopVy": 10.4,
+    "hopCooldownSec": 1.1,
+    "baseHex": 439988
+  },
+  "drop-drone": {
+    "hp": 2,
+    "speed": 1.2,
+    "damage": 0.5,
+    "hitR": 0.86,
+    "height": 1.05,
+    "stompable": true,
+    "shadowRadius": 0.78,
+    "aggroRange": 3.8,
+    "warnSec": 0.7,
+    "diveSpeed": 18.0,
+    "recoverSec": 1.05,
+    "cooldownSec": 1.3,
+    "baseHex": 16096779
+  },
+  "charger-bus": {
+    "hp": 4,
+    "speed": 3.8,
+    "damage": 0.5,
+    "hitR": 1.32,
+    "height": 1.85,
+    "stompable": false,
+    "shadowRadius": 1.35,
+    "aggroRange": 10.0,
+    "telegraphSec": 0.88,
+    "chargeDurSec": 0.62,
+    "chargeSpeed": 14.0,
+    "cooldownSec": 1.35,
+    "baseHex": 14427686
+  }
+}
