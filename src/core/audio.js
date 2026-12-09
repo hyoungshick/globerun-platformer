@@ -234,6 +234,8 @@ export function createAudio() {
     play,
     startBgm,
     unlock,
+    getContext: () => { ensureCtx(); return ctx; },
+    getOutput: () => masterGain,
     setMuted,
     toggleMute,
     isMuted: () => muted
