@@ -5,78 +5,101 @@
   "bgm": "asia_neon",
   "gimmick": "fire-arrows",
   "cityChip": { "city": "SEOUL", "utcOffset": 9 },
-  "spawn": { "x": -6, "y": 0.05, "z": 0 },
-  "bounds": { "minX": -12, "maxX": 124, "minZ": -10.2, "maxZ": 10.2, "pitY": -9 },
-  "checkpoints": [
-    { "x": -6, "y": 0, "z": 0 },
-    { "x": 18, "y": 0, "z": 0 },
-    { "x": 40, "y": 2.6, "z": 0 },
-    { "x": 84, "y": 0, "z": 0 }
+  "spawn": { "x": -4, "y": 0, "z": 0 },
+  "bounds": { "minX": -9, "maxX": 100 },
+  "depthBand": { "minZ": -2.8, "maxZ": 2.8, "groundY": 0 },
+  "doors": [12, 34, 56],
+  "vehicles": [
+    { "x": 23, "z": -3.55, "colorHex": 10033947 }
   ],
-  "solids": [
-    { "x": -12, "y": 0, "z": -10.2, "w": 46, "h": 2.6, "d": 20.4, "kind": "seoul_street" },
-    { "x": 12, "y": 2.2, "z": -9.0, "w": 9.0, "h": 2.2, "d": 5.6, "kind": "dancheong_deck" },
-    { "x": 8.2, "y": 2.2, "z": -7.6, "w": 3.8, "h": 2.2, "d": 3.4, "kind": "ramp_px" },
-    { "x": 34, "y": 2.6, "z": -9.4, "w": 44, "h": 2.6, "d": 18.8, "kind": "seoul_rooftop" },
-    { "x": 29.0, "y": 2.6, "z": -3.5, "w": 5.0, "h": 2.6, "d": 7.0, "kind": "ramp_px" },
-    { "x": 48, "y": 5.6, "z": -8.4, "w": 11.0, "h": 0.55, "d": 6.2, "kind": "oneway" },
-    { "x": 61, "y": 5.6, "z": 2.0, "w": 11.0, "h": 0.55, "d": 6.2, "kind": "oneway" },
-    { "x": 78, "y": 0, "z": -10.2, "w": 46, "h": 2.6, "d": 20.4, "kind": "boss_plaza" }
+  "breakables": [
+    { "kind": "trash-can", "x": 3.5, "z": -1.9, "drop": { "category": "food", "id": "tteokbokki" } },
+    { "kind": "vending-machine", "x": 25.0, "z": -2.2, "drop": { "category": "weapon", "id": "traffic-cone" } },
+    { "kind": "trash-can", "x": 47.0, "z": -1.9, "drop": { "category": "food", "id": "tteokbokki" } },
+    { "kind": "vending-machine", "x": 68.5, "z": -2.1, "drop": { "category": "food", "id": "bento" } }
   ],
-  "ladders": [
-    { "x": 47.8, "y0": 2.6, "y1": 5.6, "z": -5.2, "facing": "px" },
-    { "x": 60.8, "y0": 2.6, "y1": 5.6, "z": 5.2, "facing": "px" }
+  "pickups": [
+    { "category": "weapon", "kind": "traffic-cone", "x": 75.5, "z": 1.3 }
   ],
-  "crates": [
-    { "x": 0.5, "y": 1.3, "z": 2.5, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 1.9, "y": 1.3, "z": 2.5, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 25.0, "y": 1.3, "z": -2.1, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 25.0, "y": 1.3, "z": -0.7, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 25.0, "y": 1.3, "z": 0.7, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 25.0, "y": 1.3, "z": 2.1, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 25.0, "y": 2.6, "z": -1.4, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 25.0, "y": 2.6, "z": 0.0, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 25.0, "y": 2.6, "z": 1.4, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 54.0, "y": 6.9, "z": -5.5, "w": 1.3, "h": 1.3, "d": 1.3 },
-    { "x": 67.0, "y": 6.9, "z": 5.2, "w": 1.3, "h": 1.3, "d": 1.3 }
+  "encounters": [
+    {
+      "id": "seoul-enc-1",
+      "triggerX": 10.0,
+      "lockMinX": 3.0,
+      "lockMaxX": 22.0,
+      "waves": [
+        [
+          { "type": "puncher", "spawnFrom": "right", "z": -0.8 },
+          { "type": "puncher", "spawnFrom": "door", "doorX": 12, "z": 0.4 },
+          { "type": "kicker", "spawnFrom": "right", "z": 1.1 }
+        ],
+        [
+          { "type": "puncher", "spawnFrom": "left", "z": -0.4 },
+          { "type": "kicker", "spawnFrom": "right", "z": 0.7 },
+          { "type": "grabber", "spawnFrom": "right", "z": -0.2 }
+        ]
+      ]
+    },
+    {
+      "id": "seoul-enc-2",
+      "triggerX": 32.0,
+      "lockMinX": 24.5,
+      "lockMaxX": 44.0,
+      "waves": [
+        [
+          { "type": "kicker", "spawnFrom": "right", "z": -1.1 },
+          { "type": "grabber", "spawnFrom": "door", "doorX": 34, "z": 0.0 },
+          { "type": "puncher", "spawnFrom": "vehicle", "vehicleX": 23, "z": -1.2 }
+        ],
+        [
+          { "type": "kicker", "spawnFrom": "left", "z": 1.1 },
+          { "type": "puncher", "spawnFrom": "right", "z": -0.7 },
+          { "type": "grabber", "spawnFrom": "right", "z": 0.6 }
+        ]
+      ]
+    },
+    {
+      "id": "seoul-enc-3",
+      "triggerX": 54.0,
+      "lockMinX": 46.5,
+      "lockMaxX": 66.0,
+      "waves": [
+        [
+          { "type": "grabber", "spawnFrom": "right", "z": -0.5 },
+          { "type": "kicker", "spawnFrom": "right", "z": 1.0 },
+          { "type": "puncher", "spawnFrom": "door", "doorX": 56, "z": -1.0 },
+          { "type": "puncher", "spawnFrom": "left", "z": 0.4 }
+        ]
+      ]
+    }
   ],
-  "enemies": [
-    { "type": "patrol-car", "x": 1.5, "y": 0, "z": -1.0, "radius": 3.5 },
-    { "type": "hopper-bike", "x": 11.0, "y": 0, "z": 2.0, "radius": 5.0 },
-    { "type": "patrol-car", "x": 19.5, "y": 0, "z": -1.5, "radius": 5.0 },
-    { "type": "hopper-bike", "x": 43.0, "y": 2.6, "z": 2.5, "radius": 6.0 },
-    { "type": "drop-drone", "x": 53.0, "y": 7.4, "groundY": 2.6, "z": 1.0, "radius": 6.0 },
-    { "type": "charger-bus", "x": 68.0, "y": 2.6, "z": -2.5, "radius": 6.5 }
-  ],
+  "enemies": [],
   "cores": [
-    { "x": 16.5, "y": 3.4, "z": -6.3 },
-    { "x": 52.5, "y": 6.8, "z": -5.2 },
-    { "x": 66.0, "y": 6.8, "z": 5.2 }
+    { "x": 16.5, "y": 0.95, "z": -2.1 },
+    { "x": 39.0, "y": 0.95, "z": 2.1 },
+    { "x": 63.0, "y": 0.95, "z": -2.0 }
   ],
   "orbs": [
-    { "x": -1.5, "y": 1.0, "z": 0 },
-    { "x": 10.0, "y": 2.4, "z": -5.9 },
-    { "x": 22.0, "y": 1.1, "z": 0 },
-    { "x": 31.5, "y": 2.8, "z": 0 },
-    { "x": 46.0, "y": 3.7, "z": 0 },
-    { "x": 58.0, "y": 3.7, "z": 0 },
-    { "x": 74.0, "y": 3.7, "z": 0 }
+    { "x": 6.0, "y": 0.85, "z": 0 },
+    { "x": 27.5, "y": 0.85, "z": 0.3 },
+    { "x": 50.0, "y": 0.85, "z": -0.4 },
+    { "x": 71.0, "y": 0.85, "z": 0 }
   ],
   "boss": {
     "type": "seoul",
     "nameKey": "boss.seoul.name",
-    "triggerX": 82,
-    "arenaMinX": 80,
-    "arenaMaxX": 122,
-    "x": 104,
+    "triggerX": 74,
+    "arenaMinX": 72,
+    "arenaMaxX": 96,
+    "x": 88,
     "y": 0,
     "z": 0,
     "weakPointsPhase1": 3,
     "weakPointsPhase2": 4
   },
   "hints": [
-    { "x0": -12, "x1": 33, "key": "hint.seoul.0" },
-    { "x0": 33, "x1": 78, "key": "hint.seoul.1" },
-    { "x0": 78, "x1": 125, "key": "hint.seoul.2" }
+    { "x0": -10, "x1": 28, "key": "hint.seoul.0" },
+    { "x0": 28, "x1": 68, "key": "hint.seoul.1" },
+    { "x0": 68, "x1": 102, "key": "hint.seoul.2" }
   ]
 }

@@ -1,0 +1,48 @@
+{
+  "breakables": {
+    "trash-can": {
+      "hp": 18,
+      "hitR": 0.62,
+      "height": 1.05,
+      "score": 80,
+      "debrisColors": [9741224, 13358561, 3718648]
+    },
+    "vending-machine": {
+      "hp": 30,
+      "hitR": 0.78,
+      "height": 1.65,
+      "score": 150,
+      "debrisColors": [15680580, 3718648, 16707786]
+    },
+    "cone-pile": {
+      "hp": 14,
+      "hitR": 0.62,
+      "height": 0.95,
+      "score": 60,
+      "debrisColors": [16347926, 16777215, 16434206]
+    }
+  },
+  "foods": {
+    "tteokbokki": {
+      "nameKey": "item.food.tteokbokki",
+      "heal": 35,
+      "score": 150
+    },
+    "bento": {
+      "nameKey": "item.food.bento",
+      "heal": 100,
+      "score": 300
+    }
+  },
+  "weapons": {
+    "traffic-cone": {
+      "nameKey": "item.weapon.cone",
+      "damage": 24,
+      "throwDamage": 30,
+      "durability": 4,
+      "reach": 2.35,
+      "knockdown": true,
+      "score": 120
+    }
+  }
+}

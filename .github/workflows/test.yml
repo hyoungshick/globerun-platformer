@@ -1,0 +1,41 @@
+name: Smoke Test
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Playwright (test-only, not committed)
+        run: npm install --no-save playwright@1.52.0
+
+      # Playwright 1.52 cannot install its own Chromium on newer Ubuntu runner images,
+      # so use the Google Chrome that ships with the runner when it is there.
+      - name: Pick a Chrome binary
+        run: |
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -n "$CHROME" ]; then
+            echo "Using preinstalled $CHROME"
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$CHROME" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
+
+      - name: Verify mobile bundle sync
+        run: |
+          node scripts/sync-mobile.js
+          rm -rf www
+
+      - name: Run 10s stage smoke tests
+        run: node tests/smoke.mjs

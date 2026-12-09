@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#061428">
-  <title>GlobeRun Side Story — 3D Action</title>
+  <title>GlobeRun Side Story — 3D Belt-Scroll Action</title>
   <link rel="icon" type="image/png" href="./icons/icon-192.png">
   <link rel="preload" as="font" type="font/woff2" href="./vendor/fonts/black-han-sans-korean-400-normal.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="./vendor/fonts/black-han-sans-latin-400-normal.woff2" crossorigin>
@@ -17,23 +17,29 @@
   <div id="screenFx"></div>
   <div id="fxLayer"></div>
 
-  <!-- Clean Arcade Action Top Bar -->
+  <!-- Belt-Scroll Arcade Top HUD: HP Bar + 3 Lives + Nitro Special Gauge + Score + City Chip -->
   <header id="topbar">
     <div class="hud-left">
-      <div class="hud-pill">
-        <span id="heartsRow" aria-label="체력"></span>
+      <div class="hud-pill hp-pill">
+        <span class="lives-badge">♥ <span id="livesVal" class="num">x3</span></span>
+        <div class="hp-track"><div id="hpFill"></div></div>
+        <span id="hpText" class="num">100</span>
       </div>
       <div class="hud-pill">
         <div class="overdrive-bar-wrap">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="#f97316" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#f97316" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
           <div class="od-track"><div id="odFill"></div></div>
-          <span id="odText" class="num">40%</span>
+          <span id="odText" class="num">50%</span>
         </div>
+      </div>
+      <div class="hud-pill score-pill">
+        <span class="score-lbl" data-i18n="hud.score">SCORE</span>
+        <span id="scoreVal" class="num">000000</span>
       </div>
       <div class="hud-pill" id="corePill" style="display:none;">
         <span style="color:#fde047;">★</span><span id="coreVal" class="num">0/3</span>
       </div>
-      <div class="hud-pill" id="cityChip">트레이닝 아레나</div>
+      <div class="hud-pill" id="cityChip">트레이닝 거리</div>
       <div class="hud-pill" id="fpsMeter" style="display:none;"><span class="num">--</span> FPS</div>
     </div>
 
@@ -43,6 +49,9 @@
       <button type="button" class="top-btn" id="btnPause" aria-label="일시정지">II</button>
     </div>
   </header>
+
+  <!-- Belt-Scroll Screen Unlock GO Arrow -->
+  <div id="goBanner" aria-live="polite">GO ➔</div>
 
   <!-- Arcade Style Rank & Combo Streak Counter -->
   <div id="comboBox">
@@ -64,10 +73,10 @@
   </div>
 
   <!-- Contextual 1-Line Action Tip -->
-  <div id="hintBar">스틱 질주 · [공격] 3연타 검기 · [돌진] 충돌 · [점프] 2단 점프</div>
+  <div id="hintBar">스틱 8방향 이동(2번 밀어 달리기) · [공격] 너클 4연타!</div>
 
-  <!-- Left Thumb: 360° Circular Analog Joystick -->
-  <div id="stickZone" aria-label="360도 이동 스틱">
+  <!-- Left Thumb: 8-Direction Circular Analog Joystick -->
+  <div id="stickZone" aria-label="8방향 이동 스틱">
     <div id="stickBase">
       <span class="stick-tick n"></span>
       <span class="stick-tick s"></span>
@@ -77,55 +86,54 @@
     </div>
   </div>
 
-  <!-- Right Thumb: Pure 4-Button Arcade Action Arc with crisp inline SVG vector icons -->
+  <!-- Right Thumb: Semi-Transparent 4-Button Belt-Scroll Arcade Cluster (Attack, Jump, Dash, Special >= 74px) -->
   <div id="actionCluster" aria-label="액션 버튼">
     <button type="button" class="act-btn" id="bJump">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M7 13l5-5 5 5"/><path d="M7 19l5-5 5 5"/><path d="M6 5h12"/>
       </svg>
       <span class="lbl" id="lblJump">점프</span>
     </button>
     <button type="button" class="act-btn" id="bDash">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="#fffbeb" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="#fffbeb" aria-hidden="true">
         <path d="M13.5 2L4 13.5h7.2L9.8 22 20 10.2h-7.3L13.5 2z"/>
       </svg>
       <span class="lbl" id="lblDash">돌진</span>
     </button>
-    <button type="button" class="act-btn" id="bRoll">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/>
+    <button type="button" class="act-btn" id="bSpecial">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="12 2 15.2 8.5 22 9.4 17 14.2 18.3 21 12 17.6 5.7 21 7 14.2 2 9.4 8.8 8.5 12 2"/>
       </svg>
-      <span class="lbl" id="lblRoll">회피</span>
+      <span class="lbl" id="lblSpecial">필살</span>
     </button>
     <button type="button" class="act-btn" id="bAtk">
-      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>
-        <path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/>
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="9" width="16" height="9" rx="3"/><path d="M7 9V6.5a1.5 1.5 0 0 1 3 0V9"/><path d="M10 9V6a1.5 1.5 0 0 1 3 0v3"/><path d="M13 9V6.5a1.5 1.5 0 0 1 3 0V9"/>
       </svg>
       <span class="lbl" id="lblAtk">공격</span>
     </button>
   </div>
 
-  <!-- Pause & Controls Overlay -->
+  <!-- Pause & Belt-Scroll Controls Overlay -->
   <div class="modal-backdrop" id="pauseModal">
     <div class="modal-card">
-      <h2 class="modal-title" id="pauseTitle" data-i18n="pause.title">일시정지 · 액션 조작</h2>
+      <h2 class="modal-title" id="pauseTitle" data-i18n="pause.title">일시정지 · 벨트스크롤 조작</h2>
       <div class="ctrl-grid">
         <div class="ctrl-item">
           <span class="ctrl-key" data-i18n="pause.ctrl.move.key">원형 스틱 / WASD · 방향키</span>
-          <span data-i18n="pause.ctrl.move.desc">360° 전방위 고속 질주 · 경사로 &amp; 사다리 등반</span>
+          <span data-i18n="pause.ctrl.move.desc">8방향 이동 · 같은 방향 2연타로 달리기</span>
         </div>
         <div class="ctrl-item">
           <span class="ctrl-key" data-i18n="pause.ctrl.atk.key">[공격] / J · Enter</span>
-          <span data-i18n="pause.ctrl.atk.desc">3연타 회전 베기(3타 황금 검기 발사!) · 공중 급강하 강타</span>
+          <span data-i18n="pause.ctrl.atk.desc">너클 4연타(잽·잽·훅·어퍼컷) · 물건 줍기 · 무기 공격</span>
         </div>
         <div class="ctrl-item">
-          <span class="ctrl-key" data-i18n="pause.ctrl.dash.key">[돌진] / E · Space 2연타</span>
-          <span data-i18n="pause.ctrl.dash.desc">로켓 들이받기(상자·보스 약점 격파) · 100% 시 필살 메테오!</span>
+          <span class="ctrl-key" data-i18n="pause.ctrl.grab.key">비틀거리는 적 접촉 → 자동 잡기</span>
+          <span data-i18n="pause.ctrl.grab.desc">잡은 뒤 [공격] 무릎 치기 · 앞/뒤+[공격] 적 던지기!</span>
         </div>
         <div class="ctrl-item">
-          <span class="ctrl-key" data-i18n="pause.ctrl.evade.key">[점프](Space) · [회피](Shift)</span>
-          <span data-i18n="pause.ctrl.evade.desc">2단 점프 &amp; 적 밟기 · 빨간 경고 직전 회피 시 불릿타임 카운터!</span>
+          <span class="ctrl-key" data-i18n="pause.ctrl.dash.key">[돌진](E) · [점프](K) · [필살](L)</span>
+          <span data-i18n="pause.ctrl.dash.desc">니트로 돌진 들이받기 · 공중 점프 킥 · 게이지 필살 폭발 &amp; 잡기 탈출!</span>
         </div>
       </div>
       <div class="modal-actions">
@@ -137,15 +145,27 @@
     </div>
   </div>
 
+  <!-- Out of Lives Continue Modal -->
+  <div class="modal-backdrop" id="continueModal">
+    <div class="modal-card" style="text-align:center;">
+      <h2 class="modal-title" data-i18n="continue.title">목숨 소진 · 이어하기</h2>
+      <p style="margin:6px 0 16px; color:#e0f2fe; font-size:15px;" data-i18n="continue.desc">마지막 전투 구역부터 이어서 싸웁니다 (점수는 초기화됩니다)</p>
+      <div class="modal-actions">
+        <button type="button" class="action-pill primary" id="btnContinueAccept" data-i18n="continue.accept">이어하기 (목숨 x3)</button>
+        <button type="button" class="action-pill" id="btnContinueRestart" data-i18n="continue.restart">처음부터 다시</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Stage Clear 3-Star Victory Modal -->
   <div class="modal-backdrop" id="victoryModal">
     <div class="modal-card" style="text-align:center;">
-      <h2 class="modal-title" id="vicTitle" data-i18n="victory.title">서울 광화문 보스 격파!</h2>
+      <h2 class="modal-title" id="vicTitle" data-i18n="victory.seoulTitle">서울 광화문 보스 격파!</h2>
       <div class="star-row" id="vicStars"></div>
       <p id="vicSummary" style="margin:6px 0 16px; color:#e0f2fe; font-size:15px;"></p>
       <div class="modal-actions">
         <button type="button" class="action-pill primary" id="btnVicReplay" data-i18n="victory.replay">다시 도전</button>
-        <button type="button" class="action-pill" id="btnVicTraining" data-i18n="victory.training">트레이닝 아레나</button>
+        <button type="button" class="action-pill" id="btnVicTraining" data-i18n="victory.training">트레이닝 거리</button>
       </div>
     </div>
   </div>

@@ -126,19 +126,20 @@ async function runScenario(context, baseUrl, label, queryString, durationMs) {
   }
   await page.waitForFunction(() => window.__gameReady === true, null, { timeout: 10000 });
 
-  // Exercise real gameplay actions across the 10-second run window
+  // Exercise belt-scroll gameplay actions (walk into encounter, 4-hit combo, jump kick, dash ram, special)
   const start = Date.now();
   let step = 0;
   while (Date.now() - start < durationMs) {
     if (errors.length > 0) break;
     if (step === 1) await page.keyboard.down('KeyD');
-    if (step === 3) await page.keyboard.press('KeyJ');
-    if (step === 5) await page.keyboard.press('KeyJ');
-    if (step === 7) await page.keyboard.press('KeyJ');
-    if (step === 10) await page.keyboard.press('Space');
-    if (step === 13) await page.keyboard.press('KeyE');
-    if (step === 16) await page.keyboard.press('ShiftLeft');
-    if (step === 19) await page.keyboard.up('KeyD');
+    if (step === 6) await page.keyboard.up('KeyD');
+    if (step === 8) await page.keyboard.press('KeyJ');
+    if (step === 9) await page.keyboard.press('KeyJ');
+    if (step === 10) await page.keyboard.press('KeyJ');
+    if (step === 11) await page.keyboard.press('KeyJ');
+    if (step === 14) { await page.keyboard.press('KeyK'); await page.keyboard.press('KeyJ'); }
+    if (step === 18) await page.keyboard.press('KeyE');
+    if (step === 22) await page.keyboard.press('KeyL');
     step++;
     await page.waitForTimeout(250);
   }
@@ -169,16 +170,20 @@ async function main() {
     const stageId = path.basename(file, '.json');
     const stageJson = JSON.parse(fs.readFileSync(path.join(stagesDir, file), 'utf8'));
     scenarios.push({
-      label: `${stageId} (spawn)`,
+      label: `${stageId} (street & encounter 1)`,
       query: `?stage=${encodeURIComponent(stageId)}&god=1&fps=1`
     });
+    if (Array.isArray(stageJson.encounters) && stageJson.encounters.length > 1) {
+      const lastEnc = stageJson.encounters.length - 1;
+      scenarios.push({
+        label: `${stageId} (zone ${lastEnc})`,
+        query: `?stage=${encodeURIComponent(stageId)}&zone=${lastEnc}&god=1&fps=1`
+      });
+    }
     if (stageJson.boss) {
-      const bossZone = Array.isArray(stageJson.checkpoints) && stageJson.checkpoints.length > 0
-        ? stageJson.checkpoints.length - 1
-        : 0;
       scenarios.push({
         label: `${stageId} (boss & debug options)`,
-        query: `?stage=${encodeURIComponent(stageId)}&zone=${bossZone}&god=1&fps=1&skip=boss`
+        query: `?stage=${encodeURIComponent(stageId)}&god=1&fps=1&skip=boss`
       });
     }
   }

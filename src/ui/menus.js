@@ -1,7 +1,8 @@
-// Top-bar controls, pause overlay, language toggle, and scarf theme cycling.
+// Top-bar controls, pause overlay, continue modal (on 0 lives), language toggle, and scarf theme cycling.
 export function createMenus(getCtx) {
   const pauseModal = document.getElementById('pauseModal');
   const victoryModal = document.getElementById('victoryModal');
+  const continueModal = document.getElementById('continueModal');
   const btnStage = document.getElementById('btnStage');
   const btnSound = document.getElementById('btnSound');
   const btnPause = document.getElementById('btnPause');
@@ -19,16 +20,25 @@ export function createMenus(getCtx) {
   }
 
   function closeAllModals() {
-    [pauseModal, victoryModal].forEach((m) => m && m.classList.remove('open'));
+    [pauseModal, victoryModal, continueModal].forEach((m) => m && m.classList.remove('open'));
     setPaused(false);
   }
 
   function togglePause() {
-    if (victoryModal && victoryModal.classList.contains('open')) return;
+    if ((victoryModal && victoryModal.classList.contains('open')) ||
+        (continueModal && continueModal.classList.contains('open'))) {
+      return;
+    }
     setPaused(!paused);
     if (pauseModal) pauseModal.classList.toggle('open', paused);
     const ctx = getCtx();
     if (ctx && ctx.audio) ctx.audio.play('click');
+  }
+
+  function openContinueModal() {
+    setPaused(true);
+    refreshStaticTranslations();
+    if (continueModal) continueModal.classList.add('open');
   }
 
   function refreshStaticTranslations() {
@@ -41,7 +51,11 @@ export function createMenus(getCtx) {
     });
   }
 
-  function init() {
+  function init(events) {
+    if (events) {
+      events.on('player:gameover', openContinueModal);
+    }
+
     const bindClick = (elOrId, fn) => {
       const el = typeof elOrId === 'string' ? document.getElementById(elOrId) : elOrId;
       if (el) el.addEventListener('click', fn);
@@ -97,6 +111,23 @@ export function createMenus(getCtx) {
       ctx.audio.play('click');
       refreshStaticTranslations();
       ctx.events.emit('lang:changed', nextLang);
+    });
+
+    bindClick('btnContinueAccept', () => {
+      const ctx = getCtx();
+      ctx.audio.play('click');
+      closeAllModals();
+      ctx.player.continueFromCheckpoint(ctx);
+      if (ctx.encounters && ctx.encounters.isActive()) {
+        ctx.encounters.restartCurrentEncounter(ctx);
+      }
+    });
+
+    bindClick('btnContinueRestart', () => {
+      const ctx = getCtx();
+      ctx.audio.play('click');
+      closeAllModals();
+      ctx.world.loadStage(ctx.world.currentStageId, ctx);
     });
 
     refreshStaticTranslations();
