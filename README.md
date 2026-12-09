@@ -1,6 +1,6 @@
 # GlobeRun Side Story (working title)
 
-A mobile 3D arena action game starring the hero of [GlobeRun](https://github.com/hyoungshick/globerun) by HERSOFT.
+A mobile 3D belt-scroll beat 'em up starring the hero of [GlobeRun](https://github.com/hyoungshick/globerun) by HERSOFT.
 
 - Game design: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) (Korean)
 - Work brief for Gemini: [docs/GEMINI_BRIEF.md](docs/GEMINI_BRIEF.md)
