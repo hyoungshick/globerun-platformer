@@ -1,6 +1,6 @@
 # GlobeRun Side Story (working title)
 
-A mobile side-scrolling action platformer starring the hero of [GlobeRun](https://github.com/hyoungshick/globerun) by HERSOFT.
+A mobile 3D arena action game starring the hero of [GlobeRun](https://github.com/hyoungshick/globerun) by HERSOFT.
 
 - Game design: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) (Korean)
 - Work brief for Gemini: [docs/GEMINI_BRIEF.md](docs/GEMINI_BRIEF.md)
@@ -11,7 +11,7 @@ A mobile side-scrolling action platformer starring the hero of [GlobeRun](https:
 npx serve . -l 8080      # then open http://localhost:8080 (landscape)
 ```
 
-The current index.html is a prototype: the GlobeRun hero model running and jumping in a side view with touch buttons.
+The current build is a 3D action prototype: a training arena and one Seoul stage with a boss.
 
 ## Build
 

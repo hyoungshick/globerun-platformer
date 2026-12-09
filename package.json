@@ -2,7 +2,7 @@
   "name": "globerun-side-story",
   "version": "0.1.0",
   "private": true,
-  "description": "GlobeRun Side Story: a mobile side-scrolling action platformer starring the GlobeRun hero (HERSOFT)",
+  "description": "GlobeRun Side Story: a mobile 3D arena action game starring the GlobeRun hero (HERSOFT)",
   "author": "Hyoungshick Kim (HERSOFT)",
   "scripts": {
     "serve": "npx serve . -l 8080",
