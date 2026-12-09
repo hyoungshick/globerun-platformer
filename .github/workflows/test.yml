@@ -17,10 +17,20 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Install Playwright Chromium (test-only, not committed)
+      - name: Install Playwright (test-only, not committed)
+        run: npm install --no-save playwright@1.52.0
+
+      # Playwright 1.52 cannot install its own Chromium on newer Ubuntu runner images,
+      # so use the Google Chrome that ships with the runner when it is there.
+      - name: Pick a Chrome binary
         run: |
-          npm install --no-save playwright@1.52.0
-          npx playwright install --with-deps chromium
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
+          if [ -n "$CHROME" ]; then
+            echo "Using preinstalled $CHROME"
+            echo "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=$CHROME" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
 
       - name: Verify mobile bundle sync
         run: |
