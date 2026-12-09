@@ -1,0 +1,7 @@
+{
+  "appId": "com.hersoft.globerun.sidestory",
+  "appName": "GlobeRun Side Story",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "backgroundColor": "#061428", "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": false }
+}
